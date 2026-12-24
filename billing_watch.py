@@ -486,6 +486,13 @@ def fetch():
             if set(found["also"]) & {"R14076PI", "R14075CP", "R13953CP"}:
                 print(f"  PEEK {found['also'][0]} summary {len(found['summary'])} detail {len(found['detail'])}")
                 print("  PEEK text: " + RULE_NAME.sub("a recent final rule", found["detail"] or found["summary"])[:2500])
+                if found["also"][0] == "R14075CP":
+                    raw = cms_article.pdf_text(get(found["url"]))
+                    for mark in ("SUMMARY OF CHANGES", "B. Policy", "A. Background"):
+                        spots = [m.start() for m in re.finditer(mark.replace(" ", r"\s+"), raw, re.I)]
+                        print(f"  RAW {mark}: found at {spots}")
+                        for at in spots[:2]:
+                            print("  RAW " + repr(cms.CODE.sub("#####", raw[at:at + 900])))
     cms.output("count", len(items))
     cms.output("broken", ", ".join(broken))
 
