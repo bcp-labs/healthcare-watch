@@ -2,38 +2,6 @@
   "last_checked": "2026-12-24",
   "waiting": [
     {
-      "id": "cr:14687:07ce2b8f",
-      "url": "https://www.cms.gov/files/document/r14056cp.pdf",
-      "published": "2026-11-24",
-      "number": "R14056CP",
-      "also": [
-        "R14056CP"
-      ],
-      "feed": {
-        "cr": "14687",
-        "mm": "14687",
-        "implementation": "2027-01-04",
-        "subject": "National Fee Schedule for Vaccine Administration Quarterly Update - January 2027"
-      },
-      "rank": 10
-    },
-    {
-      "id": "cr:14610:32aebcb6",
-      "url": "https://www.cms.gov/files/document/r14076pi.pdf",
-      "published": "2026-12-10",
-      "number": "R14076PI",
-      "also": [
-        "R14076PI"
-      ],
-      "feed": {
-        "cr": "14610",
-        "mm": null,
-        "implementation": "2027-01-04",
-        "subject": "Incorporation of Recent Provider Enrollment Regulatory Changes into Chapter 10 of CMS Publication (Pub.) 100-08 - Calendar Year (CY) 2027 Home Health Prospective Payment System (HH PPS) Final Rule"
-      },
-      "rank": 13
-    },
-    {
       "id": "cr:14487:8a062be3",
       "url": "https://www.cms.gov/files/document/r14075cp.pdf",
       "published": "2026-12-10",
@@ -96,22 +64,6 @@
         "subject": "Claims Adjustment Reason Code (CARC), Remittance Advice Remark Code (RARC), Medicare Remit Easy Print (MREP), and PC Print Update"
       },
       "rank": 16
-    },
-    {
-      "id": "cr:14632:50cd0840",
-      "url": "https://www.cms.gov/files/document/r14065bp.pdf",
-      "published": "2026-12-03",
-      "number": "R14065BP",
-      "also": [
-        "R14065BP"
-      ],
-      "feed": {
-        "cr": "14632",
-        "mm": "14632",
-        "implementation": "2027-01-04",
-        "subject": "Manual Updates Adding language to the Hospice Election Statement, the Hospice Election Statement Addendum, Hospice Discharge Guidance, and Timing and Content of Certification&nbsp;"
-      },
-      "rank": 1
     },
     {
       "id": "cr:14585:effd4827",
@@ -212,7 +164,13 @@
     "cr:14719:f4752cb8",
     "R14095MSP",
     "cr:14659:4c5d4f2f",
-    "R14077FM"
+    "R14077FM",
+    "cr:14687:07ce2b8f",
+    "R14056CP",
+    "cr:14610:32aebcb6",
+    "R14076PI",
+    "cr:14632:50cd0840",
+    "R14065BP"
   ],
   "sent": [
     {
@@ -226,6 +184,18 @@
     {
       "title": "Calendar Year (CY) 2027 Participation Enrollment and Medicare Participating Physicians and Suppliers Directory (MEDPARD) Procedures",
       "mm": null
+    },
+    {
+      "title": "National Fee Schedule for Vaccine Administration Quarterly Update - January 2027",
+      "mm": "14687"
+    },
+    {
+      "title": "Incorporation of Recent Provider Enrollment Regulatory Changes into Chapter 10 of CMS Publication (Pub.) 100-08 - Calendar Year (CY) 2027 Home Health Prospective Payment System (HH PPS) Final Rule",
+      "mm": null
+    },
+    {
+      "title": "Manual Updates Adding language to the Hospice Election Statement, the Hospice Election Statement Addendum, Hospice Discharge Guidance, and Timing and Content of Certification",
+      "mm": "14632"
     }
   ]
 }
