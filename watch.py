@@ -252,10 +252,12 @@ class NoRedirect(urllib.request.HTTPRedirectHandler):
         return None
 
 
-def send(webhook, embed):
+def send(webhook, embed, greeting="Did you know?"):
     """Never print the webhook or an exception that could contain it."""
-    body = json.dumps({"content": "**Did you know?**", "embeds": [embed],
-                       "allowed_mentions": {"parse": []}}).encode()
+    message = {"embeds": [embed], "allowed_mentions": {"parse": []}}
+    if greeting:
+        message["content"] = f"**{greeting}**"
+    body = json.dumps(message).encode()
     opener = urllib.request.build_opener(NoRedirect)
     try:
         req = urllib.request.Request(webhook, data=body, headers={

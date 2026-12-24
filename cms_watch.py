@@ -411,7 +411,7 @@ def post():
     for card in watch.load(CARDS, {}).get("cards", []):
         if not card["url"].startswith(ALLOWED):
             raise SystemExit("A card has an unexpected link.")
-        watch.send(webhook, format_card(card))
+        watch.send(webhook, format_card(card), greeting=None)
         posted.append({"id": card["id"], "title": card["title"]})
         watch.save_json(POSTED, posted)  # saved after each one so nothing posts twice
         time.sleep(2)
