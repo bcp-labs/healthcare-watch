@@ -483,6 +483,9 @@ def fetch():
         print(f"- {found['published']} {found['source']}: {found['title']}")
         if check_only:
             print("  " + json.dumps({k: found[k] for k in ("effective_on", "dated", "figures")}))
+            if set(found["also"]) & {"R14076PI", "R14075CP", "R13953CP"}:
+                print(f"  PEEK {found['also'][0]} summary {len(found['summary'])} detail {len(found['detail'])}")
+                print("  PEEK text: " + RULE_NAME.sub("a recent final rule", found["detail"] or found["summary"])[:2500])
     cms.output("count", len(items))
     cms.output("broken", ", ".join(broken))
 
