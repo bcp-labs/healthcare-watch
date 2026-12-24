@@ -1,0 +1,117 @@
+name: E-prescribing watch
+
+# Only the schedule and the manual button can start this. No pull request can.
+on:
+  schedule:
+    - cron: "17 13 * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: erx-watch
+
+jobs:
+  fetch:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    outputs:
+      count: ${{ steps.fetch.outputs.count }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - id: fetch
+        run: python3 watch.py fetch
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: items
+          path: work/items.json
+          retention-days: 1
+
+  draft:
+    needs: fetch
+    if: vars.AI_DRAFTS == 'on' && needs.fetch.outputs.count != '0'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: claude-draft
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+        with:
+          name: items
+          path: work
+      - name: Install the pinned Claude Code version
+        run: |
+          npm ci --prefix tools
+          echo "$PWD/tools/node_modules/.bin" >> "$GITHUB_PATH"
+      - run: python3 watch.py draft
+        env:
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: drafts
+          path: work/drafts.json
+          retention-days: 1
+
+  post:
+    needs: [fetch, draft]
+    # Still posts the official facts if the AI step is off or fails.
+    if: ${{ !cancelled() && needs.fetch.result == 'success' && needs.fetch.outputs.count != '0' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: discord-post
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+        with:
+          name: items
+          path: work
+      - if: needs.draft.result == 'success'
+        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+        with:
+          name: drafts
+          path: work
+      - run: python3 watch.py post
+        env:
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+      - if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: posted
+          path: work/posted.json
+          retention-days: 1
+          if-no-files-found: ignore
+
+  save:
+    needs: [fetch, post]
+    if: ${{ !cancelled() && needs.fetch.result == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - if: needs.post.result != 'skipped'
+        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+        continue-on-error: true
+        with:
+          name: posted
+          path: work
+      - run: |
+          python3 watch.py save
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add state/seen.json
+          git diff --cached --quiet || { git commit -m "Update last checked date"; git push; }
