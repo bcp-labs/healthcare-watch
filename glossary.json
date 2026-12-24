@@ -1,5 +1,6 @@
 [
  {"term": "E/M visit", "match": "\\bE/M\\b|evaluation and management", "plain": "a visit where the clinician assesses a patient and manages their care, such as an office visit", "source": "https://www.cms.gov/files/document/mln907166-global-surgery-booklet.pdf"},
+ {"term": "Revocation", "match": "revocation|revok", "plain": "Medicare cancelling a provider's billing enrollment. A retroactive one counts from an earlier date", "source": "https://www.cms.gov/files/document/r14076pi.pdf"},
  {"term": "Modifier 25", "match": "modifier[ -]25", "plain": "a tag saying the visit was significant work, separate from a procedure done the same day", "source": "https://www.cms.gov/files/document/mln907166-global-surgery-booklet.pdf"},
  {"term": "0-day global", "match": "\\b(0|zero)[ -]day", "plain": "a procedure with no bundled days before or after it, only the day itself", "source": "https://www.cms.gov/files/document/mln907166-global-surgery-booklet.pdf"},
  {"term": "KX modifier", "match": "\\bKX\\b", "plain": "a tag confirming that therapy above the yearly threshold is medically necessary and the chart shows why. Without it, those claims are denied", "source": "https://www.cms.gov/medicare/coding-billing/therapy-services"},

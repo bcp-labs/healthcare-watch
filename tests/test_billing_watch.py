@@ -264,6 +264,43 @@ class PlainCards(unittest.TestCase):
         self.assertIn("lose enrollment", facts["detail"])
         self.assertNotIn("lose enrollment", facts["summary"])
 
+    def test_request_numbers_are_not_billing_codes(self):
+        self.assertTrue(billing.quotable("This update goes with Change Request (CR) 14464."))
+        self.assertTrue(billing.quotable("Edits follow CR 14464."))
+        self.assertFalse(billing.quotable("CR 14464 adds code 99213."))
+        self.assertFalse(billing.quotable("Code A9598 is added."))
+
+    def test_rule_name_is_hidden_from_the_ai(self):
+        base = sample(1, summary="Changes from the CY 2027 HH PPS final rule.")
+        base["title"] = ("Enrollment Changes - Calendar Year (CY) 2027 Home Health Prospective "
+                         "Payment System (HH PPS) Final Rule")
+        with mock.patch.object(cms, "run_claude", return_value=None) as run:
+            billing.add_draft(base, TODAY)
+        prompt = run.call_args[0][0].split("<<<DATA")[1]
+        self.assertNotIn("Home Health", prompt)
+        self.assertNotIn("HH PPS", prompt)
+        self.assertIn("a recent final rule", prompt)
+        # Ordinary sentences that mention a year and a rule are left alone.
+        kept = "For CY 2027 the amounts were set in the final rule."
+        self.assertEqual(billing.RULE_NAME.sub("x", kept), kept)
+
+    def test_no_concrete_change_becomes_a_heads_up(self):
+        base = sample(1)
+        base["ai"] = billing.parse_billing_draft(
+            json.dumps({"concrete": False, "headline": "Coding update for coverage decisions"}), False)
+        card = billing.format_card(base, TODAY)
+        names = " ".join(f["name"] for f in card["fields"])
+        self.assertIn("Heads-up", names)
+        for part in ("Example", "Say to a clinician", "plain English"):
+            self.assertNotIn(part, names)
+        self.assertEqual(card["title"], "Coding update for coverage decisions")
+        self.assertIn("may apply to earlier dates", card["description"])
+        self.assertNotIn("in 8 days", card["description"])
+
+    def test_empty_summary_becomes_a_heads_up(self):
+        card = billing.format_card(sample(1, summary=""), TODAY)
+        self.assertIn("Heads-up", card["fields"][0]["name"])
+
     def test_glossary_is_well_formed(self):
         for entry in watch.load(billing.GLOSSARY, []):
             billing.re.compile(entry["match"])

@@ -132,6 +132,8 @@ It runs before the CMS watch. If a change is already in the newsletter, this ale
 
 A "Do this" line appears only when the source states a step for providers.
 
+When a card cannot say what changed, such as a code-only update, it is a short heads-up with no example and no countdown.
+
 ### How to use it
 1. Make a new Discord channel and a webhook for it.
 2. Create a GitHub environment called `billing-post`, limited to the `main` branch, and add the webhook there as the secret `DISCORD_WEBHOOK_URL`.
