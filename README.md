@@ -55,5 +55,34 @@ The title, dates and link come from the official record. "What changed", "Who it
 - GitHub can pause schedules in quiet public repos. The daily "last checked" commit is meant to prevent that.
 - Not legal or clinical advice.
 
+## CMS watch
+A second alert in the same repo, with its own Discord channel. It reads CMS's weekly provider newsletter (MLN Connects) and CMS final rules in the Federal Register, keeps the changes a clinician would care about and posts up to 3 cards a day. It is **off** until you turn it on.
+
+Example card (invented):
+
+> **Example coverage reminder**
+> **No effective date listed. Check the source.**
+> **Say to a clinician (AI draft):** You may want to check your chart notes before billing this service.
+> **What changed (AI draft):** A made-up reminder used to show the format.
+> **Who it affects (AI draft):** Clinicians billing the made-up service
+> **Source:** Read the official page
+
+How to turn it on:
+1. Make a new Discord channel and a webhook for it.
+2. Create a GitHub environment called `cms-post`, limited to the `main` branch, and add the webhook there as the secret `DISCORD_WEBHOOK_URL`.
+3. Add the repository variable `CMS_ALERT` set to `on`. `AI_DRAFTS` controls the AI step for both alerts.
+
+To test that the sources load without posting anything, run **CMS watch** from the Actions tab with "check only" ticked.
+
+Where a human stays in charge: AI picks which items matter and writes the plain-English lines. Titles, links and quoted dates are copied from the source. With AI off, simple keyword rules pick items, so expect more noise.
+
+Security and limits:
+- The CMS webhook and the Claude token are used in separate jobs. Both live in environment secrets.
+- Page text is never saved to the repo or to run files. Sentences containing billing codes are dropped before the AI sees them and before anything is posted.
+- One repo means a bad change on `main` could reach either alert's secrets, so review changes to the workflow files.
+- It only sees the newsletter and final rules. National coverage decisions that skip the newsletter, proposed rules and state programs are missed.
+- AAPC and AMA are not read, because their terms restrict automated access or reuse.
+- It looks back 14 days, so older news is not sent when you turn it on.
+
 ## What I learned
 

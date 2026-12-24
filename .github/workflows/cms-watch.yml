@@ -1,0 +1,121 @@
+name: CMS watch
+
+# Only the schedule and the manual button can start this. No pull request can.
+# Off until the repository variable CMS_ALERT is set to "on".
+on:
+  schedule:
+    - cron: "43 14 * * *"
+  workflow_dispatch:
+    inputs:
+      check_only:
+        description: "Only test that the sources load. No secrets, no posting."
+        type: boolean
+        default: true
+
+permissions: {}
+
+concurrency:
+  group: cms-watch
+
+jobs:
+  fetch:
+    if: github.ref == 'refs/heads/main' && (vars.CMS_ALERT == 'on' || inputs.check_only == true)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    outputs:
+      count: ${{ steps.fetch.outputs.count }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - id: fetch
+        run: python3 cms_watch.py fetch
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: cms-items
+          path: work/cms_items.json
+          retention-days: 1
+
+  draft:
+    needs: fetch
+    if: vars.CMS_ALERT == 'on' && inputs.check_only != true && needs.fetch.outputs.count != '0'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment: claude-draft
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+        with:
+          name: cms-items
+          path: work
+      - name: Install the pinned Claude Code version
+        if: vars.AI_DRAFTS == 'on'
+        run: |
+          npm ci --prefix tools
+          echo "$PWD/tools/node_modules/.bin" >> "$GITHUB_PATH"
+      - run: python3 cms_watch.py draft
+        env:
+          AI_DRAFTS: ${{ vars.AI_DRAFTS }}
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ vars.AI_DRAFTS == 'on' && secrets.CLAUDE_CODE_OAUTH_TOKEN || '' }}
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: cms-cards
+          path: work/cms_cards.json
+          retention-days: 1
+
+  post:
+    needs: draft
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: cms-post
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+        with:
+          name: cms-cards
+          path: work
+      - run: python3 cms_watch.py post
+        env:
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+      - if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: cms-posted
+          path: work/cms_posted.json
+          retention-days: 1
+          if-no-files-found: ignore
+
+  save:
+    needs: [draft, post]
+    if: ${{ !cancelled() && needs.draft.result == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+        with:
+          name: cms-cards
+          path: work
+      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+        continue-on-error: true
+        with:
+          name: cms-posted
+          path: work
+      - run: |
+          python3 cms_watch.py save
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add state/cms_seen.json
+          git diff --cached --quiet || { git commit -m "Update CMS watch state"; git pull --rebase; git push; }
