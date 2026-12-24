@@ -97,5 +97,16 @@ class Tests(unittest.TestCase):
                 os.chdir(old)
 
 
+class Backlog(unittest.TestCase):
+    def test_waiting_items_stay_in_reach(self):
+        later = datetime.date(2026, 12, 28)
+        old = datetime.date(2026, 12, 10)
+        with mock.patch.object(watch, "load", return_value={}):
+            self.assertFalse(cms.recent(old, later))
+        with mock.patch.object(watch, "load", return_value={"waiting_since": "2026-12-10"}):
+            self.assertTrue(cms.recent(old, later))
+            self.assertFalse(cms.recent(old, datetime.date(2027, 1, 20)))  # capped
+
+
 if __name__ == "__main__":
     unittest.main()

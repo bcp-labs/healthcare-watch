@@ -33,6 +33,7 @@ ALLOWED = (CMS + "/", watch.SOURCE_PREFIX)
 USER_AGENT = "bcp-labs-cms-watch/1.0"
 LOOKBACK_DAYS = 14   # short on purpose, so turning it on does not dump old news
 MAX_PER_RUN = 3
+MAX_WAIT_DAYS = 30   # how far back to reach for items still waiting behind the cap
 STATE = "state/cms_seen.json"
 ITEMS = "work/cms_items.json"
 CARDS = "work/cms_cards.json"
@@ -154,8 +155,18 @@ def safe_title(title):
     return clean(CODE.sub("", title))
 
 
+def window_start(today):
+    """Normally LOOKBACK_DAYS back, or further while older items still wait to post."""
+    start = today - dt.timedelta(days=LOOKBACK_DAYS)
+    waiting = watch.load(STATE, {}).get("waiting_since")
+    if waiting:
+        start = min(start, max(dt.date.fromisoformat(waiting),
+                               today - dt.timedelta(days=MAX_WAIT_DAYS)))
+    return start
+
+
 def recent(day, today):
-    return 0 <= (today - day).days <= LOOKBACK_DAYS
+    return window_start(today) <= day <= today
 
 
 def issue_urls(html, today):
@@ -201,8 +212,7 @@ def newsletter_items(url, day, html):
 def rule_items(today):
     params = [("conditions[agencies][]", "centers-for-medicare-medicaid-services"),
               ("conditions[type][]", "RULE"),
-              ("conditions[publication_date][gte]",
-               (today - dt.timedelta(days=LOOKBACK_DAYS)).isoformat()),
+              ("conditions[publication_date][gte]", window_start(today).isoformat()),
               ("per_page", "100"), ("order", "newest")]
     params += [("fields[]", f) for f in watch.FIELDS]
     results = json.loads(get(f"{FR_API}?{urllib.parse.urlencode(params)}")).get("results") or []
@@ -355,7 +365,9 @@ def draft():
     by_id = {i["id"]: i for i in items}
     cards = [make_card(by_id[c], use_ai, today) for c in chosen[:MAX_PER_RUN]]
     skipped = [i for i in by_id if i not in chosen]  # leftovers over the cap wait for tomorrow
-    watch.save_json(CARDS, {"cards": cards, "skipped": skipped})
+    waiting = [by_id[c]["published"] for c in chosen[MAX_PER_RUN:]]
+    watch.save_json(CARDS, {"cards": cards, "skipped": skipped,
+                            "waiting_since": min(waiting, default=None)})
     print(f"{len(cards)} card(s), {len(skipped)} left out.")
 
 
@@ -409,10 +421,12 @@ def post():
 def save():
     state = watch.load(STATE, {})
     posted = watch.load(POSTED, [])
-    skipped = watch.load(CARDS, {}).get("skipped", [])
+    drafted = watch.load(CARDS, {})
+    skipped = drafted.get("skipped", [])
     seen = state.get("seen", []) + [p["id"] for p in posted] + skipped
     watch.save_json(STATE, {
         "last_checked": dt.date.today().isoformat(),
+        "waiting_since": drafted.get("waiting_since", state.get("waiting_since")),
         "seen": list(dict.fromkeys(seen))[-2000:],
         "titles": (state.get("titles", []) + [p["title"] for p in posted])[-40:],
     })
