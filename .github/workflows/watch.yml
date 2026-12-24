@@ -9,7 +9,7 @@ on:
 permissions: {}
 
 concurrency:
-  group: erx-watch
+  group: healthcare-watch
 
 jobs:
   fetch:

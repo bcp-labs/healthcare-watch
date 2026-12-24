@@ -1,9 +1,18 @@
-# E-prescribing watch
+# Healthcare watch
 
-## Problem
+Two daily alerts for people who work with clinicians. Each posts to its own private Discord channel, and if nothing is new, nothing posts.
+
+| Alert | What it watches |
+|---|---|
+| [E-prescribing watch](#e-prescribing-watch) | Final federal rules on e-prescribing and telemedicine prescribing |
+| [CMS watch](#cms-watch) | CMS payment, billing, coverage and quality program changes |
+
+## E-prescribing watch
+
+### Problem
 Federal prescribing rules change quietly, and people who work with doctors want to hear about it early.
 
-## What it does
+### What it does
 Once a day it asks the Federal Register for new **final** rules and corrections about e-prescribing and telemedicine prescribing. New ones are posted to a private Discord channel. If nothing is new, nothing posts.
 
 ```mermaid
@@ -15,7 +24,7 @@ flowchart LR
   D --> E[Discord]
 ```
 
-## Example (fake data)
+### Example (fake data)
 Each alert is a Discord card. The side bar color shows timing: red is 30 days or less, yellow is 90 days or less, blue is later, green is already in effect and gray means no date is listed.
 
 > **Did you know?**
@@ -27,7 +36,7 @@ Each alert is a Discord card. The side bar color shows timing: red is 30 days or
 > **Who it affects (AI draft):** Prescribers in the made-up program
 > **Source:** Read the official rule
 
-## How to use it
+### How to use it
 1. Create two GitHub environments, `claude-draft` and `discord-post`, each limited to the `main` branch.
 2. Add the secret `CLAUDE_CODE_OAUTH_TOKEN` to `claude-draft` (from `claude setup-token`).
 3. Add the secret `DISCORD_WEBHOOK_URL` to `discord-post`.
@@ -36,19 +45,19 @@ Each alert is a Discord card. The side bar color shows timing: red is 30 days or
 
 Tests: `python3 -m unittest discover tests`
 
-## Where a human stays in charge
+### Where a human stays in charge
 The title, dates and link come from the official record. "What changed", "Who it affects" and the doctor sentence are AI drafts. With AI off, the official summary is shown instead. Read the source before repeating anything.
 
-## Security
+### Security
 - Secrets live only in GitHub environment secrets. Nothing secret is in the code, this README or a web page.
 - The Claude token and the Discord webhook are in separate jobs, so no job holds both.
 - Only the schedule and a manual run can start the workflow.
 - Claude runs with no tools, and its answer is rejected if it contains a number, a month (except May, which is also a common word), a link or a mention.
-- Actions are pinned to exact commits, and Claude Code is pinned with a lock file. The Python code uses the standard library only.
+- Actions are pinned to exact commits, and Claude Code is pinned with a lock file. The e-prescribing code uses the standard library only. The CMS watch adds one pinned PDF reader.
 - It never stores patient data, personal details or anything from an employer. It reads public records only.
 - If the webhook leaks: delete it in Discord and make a new one. If the token leaks: revoke it in Claude's settings and make a new one.
 
-## Limits
+### Limits
 - It only sees the Federal Register. Agency FAQs, guidance and state laws are missed.
 - A rule counts only if its title or official summary mentions the topic. A change buried inside a large payment rule can be missed.
 - It looks back 45 days and posts up to 3 rules per run.
@@ -56,35 +65,43 @@ The title, dates and link come from the official record. "What changed", "Who it
 - Not legal or clinical advice.
 
 ## CMS watch
-A second alert in the same repo, with its own Discord channel. It reads CMS's weekly provider newsletter (MLN Connects) and CMS final rules in the Federal Register, keeps the changes a clinician would care about and posts up to 3 cards a day. It is **off** until you turn it on.
 
-Example card (invented):
+### Problem
+CMS changes that matter to clinicians are spread across newsletters, rules and PDF articles, and the small ones are easy to miss.
+
+### What it does
+This alert has its own Discord channel. It reads CMS's weekly provider newsletter (MLN Connects) and CMS final rules in the Federal Register, keeps the changes a clinician would care about and posts up to 3 cards a day. It is **off** until you turn it on.
+
+### Example (fake data)
 
 > **Example coverage reminder**
-> **No effective date listed. Check the source.**
+> **Takes effect January 1 of a made-up year**
 > **Say to a clinician (AI draft):** You may want to check your chart notes before billing this service.
 > **What changed (AI draft):** A made-up reminder used to show the format.
 > **Who it affects (AI draft):** Clinicians billing the made-up service
-> **Source:** Read the official page
+> **Key figures, quoted from the source:** "Made-up payment limit per visit is $1.00"
+> **Source:** Read the CMS article
 
 When a newsletter item links to a CMS article (MLN Matters PDF), the card also copies its effective date and key figures word for word. The PDF is read in the step that holds no secrets and is never saved. It uses one library, `pypdf`, pinned to an exact version and checked by hash. Lists that contain billing codes are not quoted.
 
-How to turn it on:
+### How to use it
 1. Make a new Discord channel and a webhook for it.
 2. Create a GitHub environment called `cms-post`, limited to the `main` branch, and add the webhook there as the secret `DISCORD_WEBHOOK_URL`.
 3. Add the repository variable `CMS_ALERT` set to `on`. `AI_DRAFTS` controls the AI step for both alerts.
 
 To test that the sources load without posting anything, run **CMS watch** from the Actions tab with "check only" ticked.
 
-Where a human stays in charge: AI picks which items matter and writes the plain-English lines. Titles, links and quoted dates are copied from the source. With AI off, simple keyword rules pick items, so expect more noise.
+### Where a human stays in charge
+AI picks which items matter and writes the plain-English lines. Titles, links and quoted dates and figures are copied from the source. With AI off, simple keyword rules pick items, so expect more noise.
 
-Security and limits:
+### Security and limits
 - The CMS webhook and the Claude token are used in separate jobs. Both live in environment secrets.
 - Page text is never saved to the repo or to run files. Sentences containing billing codes are dropped before the AI sees them and before anything is posted.
 - One repo means a bad change on `main` could reach either alert's secrets, so review changes to the workflow files.
 - It only sees the newsletter and final rules. National coverage decisions that skip the newsletter, proposed rules and state programs are missed.
 - AAPC and AMA are not read, because their terms restrict automated access or reuse.
-- It looks back 14 days, so older news is not sent when you turn it on.
+- It looks back 14 days, so older news is not sent when you turn it on. Items waiting behind the daily limit stay in line for up to 30 days.
+- PDF articles are followed only on cms.gov. If one cannot be read, the card shows the newsletter text.
 
 ## What I learned
 

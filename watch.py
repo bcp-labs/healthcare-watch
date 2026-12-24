@@ -20,7 +20,7 @@ import urllib.request
 API = "https://www.federalregister.gov/api/v1/documents.json"
 SOURCE_PREFIX = "https://www.federalregister.gov/"
 WEBHOOK_PREFIX = "https://discord.com/api/webhooks/"
-USER_AGENT = "bcp-labs-erx-watch/1.0"
+USER_AGENT = "bcp-labs-healthcare-watch/1.0"
 SEARCH_TERMS = ["electronic prescribing", "electronic prescription", "telemedicine",
                 "NCPDP", "real-time prescription benefit"]
 FIELDS = ["document_number", "title", "type", "action", "abstract", "dates",

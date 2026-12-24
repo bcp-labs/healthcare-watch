@@ -1,5 +1,5 @@
 {
-  "name": "erx-watch-tools",
+  "name": "healthcare-watch-tools",
   "private": true,
   "dependencies": { "@anthropic-ai/claude-code": "2.1.352" }
 }
