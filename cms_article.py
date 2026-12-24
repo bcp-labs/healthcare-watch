@@ -16,6 +16,7 @@ DATE = (r"(?:January|February|March|April|May|June|July|August|September|October
         r"November|December) \d{1,2}, 20\d\d")
 HEADINGS = ("Affected Providers", "Action Needed", "Key Updates", "Background",
             "More Information", "Document History")
+SUBHEADING = re.compile(r"\n[^\n]*\b(?:Hospital|Supplementary Medical) Insurance\b")
 PAGE_NOISE = re.compile(r"^\s*(mln\s*matters.*|MM\d{4,6}|Page \d+ of \d+|"
                         r"ARTICLES ON MEDICARE.*)\s*$", re.I)
 
@@ -50,8 +51,9 @@ def bullets(block):
     """Top-level bullets, each kept together with its sub-bullets."""
     out = []
     for chunk in re.split(r"[\u2022\uf0b7]", block)[1:]:
+        chunk = SUBHEADING.split(chunk)[0]  # a heading below a list is not part of it
         joined = re.sub(r"\n\s*(?:o|\u25cb|\u25e6)\s+", "; ", chunk)
-        out.append(flat(joined).replace(":;", ":").replace(" ;", ";"))
+        out.append(flat(joined).replace(" ;", ";").replace(":;", ":"))
     return [b for b in out if b]
 
 

@@ -139,6 +139,11 @@ class Article(unittest.TestCase):
         self.assertIn("50 or more beds is $178.00", found["figures"][0])
         self.assertIn("greater of the: CY 2026", found["figures"][1])
 
+    def test_headings_and_sub_bullets_read_cleanly(self):
+        block = ("\u2022 Part A coinsurance: \no $444.00 a day\n"
+                 "2027 Part B \u2013 Supplementary Medical Insurance")
+        self.assertEqual(cms.cms_article.bullets(block), ["Part A coinsurance: $444.00 a day"])
+
     def test_exceptions_and_codes_are_held_back(self):
         text = ARTICLE_TEXT.replace("January 1, 2027", "January 1, 2027*").replace(
             "For CY 2027:", "For CY 2027:\n\u2022 G9999 made-up service pays $5.00")
