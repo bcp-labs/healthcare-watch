@@ -16,13 +16,16 @@ flowchart LR
 ```
 
 ## Example (fake data)
-> **Did you know?** Example electronic prescribing rule
-> **Type:** Final rule.
-> **What changed:** A made-up rule used to show the format.
-> **Effective date:** Not listed in the record. Check the source.
+Each alert is a Discord card. The side bar color shows timing: red is 30 days or less, yellow is 90 days or less, blue is later, green is already in effect and gray means no date is listed.
+
+> **Did you know?**
+> **Example electronic prescribing rule**
+> **Final rule**
+> **Effective date not listed in the record. Check the source.**
+> **Say to a doctor (AI draft):** There is a new e-prescribing rule worth a look for your office.
+> **What changed (AI draft):** A made-up rule used to show the format.
 > **Who it affects (AI draft):** Prescribers in the made-up program
-> **Say to a doctor (AI draft):** There is a new e-prescribing rule worth a look.
-> **Source:** (link to the official record)
+> **Source:** Read the official rule
 
 ## How to use it
 1. Create two GitHub environments, `claude-draft` and `discord-post`, each limited to the `main` branch.
@@ -34,7 +37,7 @@ flowchart LR
 Tests: `python3 -m unittest discover tests`
 
 ## Where a human stays in charge
-The title, summary, dates and link are copied from the official record. "Who it affects" and the doctor sentence are AI drafts. Read the source before repeating anything.
+The title, dates and link come from the official record. "What changed", "Who it affects" and the doctor sentence are AI drafts. With AI off, the official summary is shown instead. Read the source before repeating anything.
 
 ## Security
 - Secrets live only in GitHub environment secrets. Nothing secret is in the code, this README or a web page.
