@@ -36,6 +36,7 @@ LOOKBACK_DAYS = 14   # short on purpose, so turning it on does not dump old news
 MAX_PER_RUN = 3
 MAX_WAIT_DAYS = 30   # how far back to reach for items still waiting behind the cap
 STATE = "state/cms_seen.json"
+BILLING_STATE = "state/billing_seen.json"  # what the billing watch already sent
 ITEMS = "work/cms_items.json"
 CARDS = "work/cms_cards.json"
 POSTED = "work/cms_posted.json"
@@ -393,6 +394,12 @@ def add_facts(item, entry):
     item["text"] += "\n" + "\n".join(x for x in extra if x)
 
 
+def sent_by_billing(item, articles):
+    """True when the billing watch already posted the change behind this item."""
+    match = re.search(r"/mm(\d{4,6})-", item.get("article") or "", re.I)
+    return bool(match and match.group(1) in articles)
+
+
 def draft():
     use_ai = os.environ.get("AI_DRAFTS") == "on"
     today = dt.date.today()
@@ -400,12 +407,16 @@ def draft():
     items = [i for i in collect(today) if i["id"] in listed]
     for item in items:
         add_facts(item, listed[item["id"]])
-    if not items:
+    billed = watch.load(BILLING_STATE, {}).get("sent", [])
+    articles = {s["mm"] for s in billed if s.get("mm")}
+    open_items = [i for i in items if not sent_by_billing(i, articles)]
+    if not open_items:
         chosen = []
     elif use_ai:
-        chosen = triage(items, watch.load(STATE, {}).get("titles", [])[-40:])
+        titles = watch.load(STATE, {}).get("titles", [])[-40:]
+        chosen = triage(open_items, titles + [s["title"] for s in billed[-40:]])
     else:
-        chosen = [i["id"] for i in items if not OUT_OF_SCOPE.search(i["title"])]
+        chosen = [i["id"] for i in open_items if not OUT_OF_SCOPE.search(i["title"])]
     by_id = {i["id"]: i for i in items}
     cards = [make_card(by_id[c], use_ai, today) for c in chosen[:MAX_PER_RUN]]
     skipped = [i for i in by_id if i not in chosen]  # leftovers over the cap wait for tomorrow

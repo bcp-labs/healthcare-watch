@@ -1,11 +1,12 @@
 # Healthcare watch
 
-Two daily alerts for people who work with clinicians. Each posts to its own private Discord channel, and if nothing is new, nothing posts.
+Three daily alerts for people who work with clinicians. Each posts to its own private Discord channel, and if nothing is new, nothing posts.
 
 | Alert | What it watches |
 |---|---|
 | [E-prescribing watch](#e-prescribing-watch) | Final federal rules on e-prescribing and telemedicine prescribing |
 | [CMS watch](#cms-watch) | CMS payment, billing, coverage and quality program changes |
+| [Billing watch](#billing-watch) | Claim processing instructions, surprise billing disputes and audit findings |
 
 ## E-prescribing watch
 
@@ -102,6 +103,50 @@ AI picks which items matter and writes the plain-English lines. Titles, links an
 - AAPC and AMA are not read, because their terms restrict automated access or reuse.
 - It looks back 14 days, so older news is not sent when you turn it on. Items waiting behind the daily limit stay in line for up to 30 days.
 - PDF articles are followed only on cms.gov. If one cannot be read, the card shows the newsletter text.
+
+## Billing watch
+
+### Problem
+The rules for how claims get paid, disputed and audited often show up outside the newsletters people read.
+
+### What it does
+Posts up to 3 cards a day (soonest dates first, with room kept for notices and audits) to its own channel from three public sources:
+
+- **CMS transmittals**, the written instructions to the contractors who process Medicare claims
+- **CMS No Surprises notices** about billing dispute deadlines and process
+- **HHS-OIG reports** on Medicare billing audits
+
+It runs before the CMS watch. If a change is already in the newsletter, this alert leaves it alone, and the CMS watch skips what this one already sent. It is **off** until you turn it on.
+
+### Example (fake data)
+
+> **Made-up payment reduction for same-day services**
+> **Takes effect January 1 of a made-up year**
+> **Say to a clinician (AI draft):** Once this takes effect, you may see a lower payment on one of two same-day services.
+> **What changed (AI draft):** A made-up instruction used to show the format.
+> **Who it affects (AI draft):** Clinicians billing the made-up services
+> **Key figures, quoted from the source:** "The lower service is paid at 80 percent."
+> **Source:** Read the official page
+
+### How to use it
+1. Make a new Discord channel and a webhook for it.
+2. Create a GitHub environment called `billing-post`, limited to the `main` branch, and add the webhook there as the secret `DISCORD_WEBHOOK_URL`.
+3. Add the repository variable `BILLING_ALERT` set to `on`.
+
+To test that the sources load without posting anything, run **Billing watch** from the Actions tab with "check only" ticked.
+
+### Where a human stays in charge
+AI picks which items matter and writes the plain-English lines. Titles, links, dates and figures are copied from the source. An audit finding is labelled as a finding, because it is not a new rule. Read the source before repeating anything.
+
+### Security and limits
+- The billing webhook and the Claude token are used in separate jobs. Both live in environment secrets.
+- The run files and state file hold short, code-free lines and links. Full pages and PDFs are never saved.
+- Each site's `robots.txt` is checked first. If it disallows a page or cannot be read, that source is skipped and the run is marked failed.
+- X12 code lists are never fetched or quoted, because X12's terms restrict automated access, copying and AI use. A code list update card shows its title and dates only.
+- Commercial payers, Medicare contractor sites and state Medicaid programs are not read.
+- It looks back 30 days. Items waiting behind the daily limit never expire.
+- If the schedules run far apart from their set times, the two CMS alerts could repeat an item.
+- Not legal, billing or coding advice.
 
 ## What I learned
 

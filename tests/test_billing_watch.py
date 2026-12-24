@@ -1,0 +1,206 @@
+import datetime
+import json
+import os
+import sys
+import tempfile
+import unittest
+from unittest import mock
+
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
+import billing_watch as billing  # noqa: E402
+import cms_watch as cms  # noqa: E402
+import watch  # noqa: E402
+
+TODAY = datetime.date(2026, 12, 24)
+
+# Field labels match the live feed. Text is shortened.
+FEED = b"""<?xml version="1.0"?><rss><channel>
+<item><title>R14071OTN</title><pubDate>2026-12-07T13:35:10-0500</pubDate>
+<description>CR #: 14517
+Implementation Date: 2027-01-04
+MM Article #: NA
+Related CR Release Date: NA
+Reduction of Payment for Separately Identifiable Services
+Transmittal #: R14071OTN</description></item>
+<item><title>R14066CP</title><pubDate>Thu, 03 Dec 2026 11:13:02 -0500</pubDate>
+<description>&lt;p&gt;CR #: 14694&lt;/p&gt; MM Article #: MLN Matters Article MM14694
+Related CR Release Date: NA
+Rural Health Clinic rates
+Transmittal #: R14066CP</description></item></channel></rss>"""
+
+# Invented wording in the layout of a real transmittal.
+PDF_TEXT = """CMS Manual System
+SUBJECT: Made-up Payment Reduction for Visits
+I. SUMMARY OF CHANGES: Contractors shall apply a made-up reduction. The lower service is paid
+at 80 percent. Codes 99202-99205 are subject to a 20% cut. CMS had proposed a 50% cut before.
+EFFECTIVE DATE: January 1, 2027
+*Unless otherwise specified, the effective date is the date of service.
+IMPLEMENTATION DATE: January 4, 2027
+"""
+
+NOTICE_PAGE = """<h1>Notices</h1><h2><strong>December 15, 2026</strong></h2>
+<p><strong>Extension of Web Form Availability</strong></p>
+<p>The forms stay available until 9 P.M. ET on February 16, 2027.</p>
+<h2><strong>November 4, 2026</strong></h2><h2>Older Notice</h2><p>Text.</p>"""
+
+REPORT_PAGE = """<h1>Medicare Improperly Paid for a Made-up Service</h1>
+<p>Issued on 12/21/2026 | Posted on 12/22/2026</p>
+<h2>Why OIG Did This Audit</h2><p>From January 1, 2022, through December 31, 2023 (audit period).</p>
+<h2>What OIG Found</h2><ul><li>Medicare paid $1.00 improperly.</li></ul>
+<h2>What OIG Recommends</h2><p>Not a finding: $2.00.</p>"""
+
+
+def sample(n=0, **extra):
+    base = {"effective_on": "2027-01-01", "summary": "A made-up change.", "also": [f"R{n}CP"]}
+    base.update(extra)
+    return billing.item(f"cr:{n}", billing.TRANSMITTAL, f"Item {n}", billing.PDF.format(number="r1cp"),
+                        "2026-12-10", **base)
+
+
+class Parsing(unittest.TestCase):
+    def test_feed(self):
+        first, second = billing.feed_entries(FEED)
+        self.assertEqual((first["cr"], first["mm"]), ("14517", None))
+        self.assertEqual(first["subject"], "Reduction of Payment for Separately Identifiable Services")
+        self.assertEqual((second["mm"], second["published"]), ("14694", datetime.date(2026, 12, 3)))
+
+    def test_feed_refuses_entities(self):
+        with self.assertRaises(ValueError):
+            billing.feed_entries(b"<!DOCTYPE x><rss/>")
+
+    def test_transmittal_dates_and_figures(self):
+        found = billing.pdf_facts(PDF_TEXT)
+        self.assertEqual(found["effective_on"], "2027-01-01")
+        self.assertEqual(found["dated"], ["EFFECTIVE DATE: January 1, 2027",
+                                          "IMPLEMENTATION DATE: January 4, 2027",
+                                          "*" + billing.FOOTNOTE])
+        self.assertEqual(found["figures"], ["The lower service is paid at 80 percent."])
+        self.assertNotIn("99202", json.dumps(found))
+        self.assertNotIn("proposed", json.dumps(found))
+
+    def test_no_countdown_for_a_date_with_conditions(self):
+        text = PDF_TEXT.replace("January 1, 2027\n", "January 1, 2027 - for claims received after\n")
+        found = billing.pdf_facts(text)
+        self.assertIsNone(found["effective_on"])
+        self.assertIn("for claims received after", found["dated"][0])
+
+    def test_code_lists_never_reach_the_ai(self):
+        entry = dict(billing.feed_entries(FEED)[0], subject="Remittance Advice Remark Code Update")
+        found = billing.transmittal_item(entry, billing.pdf_facts(PDF_TEXT))
+        self.assertTrue(found["no_ai"])
+        self.assertEqual((found["summary"], found["figures"]), ("", []))
+        with mock.patch.object(cms, "run_claude") as claude:
+            billing.add_draft(found, TODAY)
+        claude.assert_not_called()
+
+    def test_notices(self):
+        newest = billing.notice_items(NOTICE_PAGE)[0]
+        self.assertEqual(newest["title"], "Extension of Web Form Availability")
+        self.assertIsNone(newest["effective_on"])
+        self.assertIn("February 16, 2027", newest["dated"][0])
+
+    def test_audit_report(self):
+        found = billing.report_item(billing.REPORTS + "2026/x/", REPORT_PAGE)
+        self.assertEqual(found["dated"][0], "Issued on 12/21/2026")
+        self.assertIn("audit period", found["dated"][1])
+        self.assertEqual(found["figures"], ["Medicare paid $1.00 improperly."])
+        card = billing.format_card(dict(found, ai=None), TODAY)
+        self.assertIn("not a new rule", card["description"])
+
+    def test_refuses_other_hosts(self):
+        with self.assertRaises(SystemExit):
+            billing.get("https://x12.org/codes")
+
+    def test_broken_page_fails_loudly(self):
+        for read in (billing.notice_items, billing.report_links):
+            with self.assertRaises(ValueError):
+                read("<p>new design</p>")
+
+
+class RealTextProblems(unittest.TestCase):
+    def test_list_fragments_are_not_quoted(self):
+        text = ("Codes will be reduced in the following ways: Example 1: E/M: 100%. "
+                "Each surgical code: reduced 50%. The IOP payment rate is $539.62. 2.")
+        self.assertEqual(billing.figures_from(text, payments_only=True)[0],
+                         ["The IOP payment rate is $539.62."])
+
+    def test_time_of_day_does_not_split_a_sentence(self):
+        text = "Forms stay open until 9 P.M. ET on February 16, 2027."
+        self.assertEqual(billing.split_sentences(text), [text])
+
+    def test_long_date_conditions_are_kept(self):
+        text = ("EFFECTIVE DATE: November 13, 2026\n*Unless otherwise specified, the effective "
+                "date is the date of service.\nIMPLEMENTATION DATE: November 14, 2026 - For all "
+                "other requirements; no later than 10 days\nfrom receipt of the files.\n \nMore.")
+        dated = billing.pdf_facts(text)["dated"]
+        self.assertTrue(dated[1].endswith("10 days from receipt of the files."))
+        self.assertIn(billing.FOOTNOTE, dated[2])
+
+
+class FeedRollOff(unittest.TestCase):
+    def test_waiting_transmittal_is_still_read_after_leaving_the_feed(self):
+        old = billing.transmittal_item(billing.feed_entries(FEED)[0], None)
+        old.update(published="2026-10-01")
+        waiting = [billing.pointer(dict(old, also=["R1CP"]))]
+        with mock.patch.object(billing, "newsletter_articles", return_value=set()), \
+                mock.patch.object(billing, "get", return_value=FEED), \
+                mock.patch.object(billing, "read_pdf", return_value=None):
+            found = billing.transmittals(TODAY, {"R14071OTN", "R14066CP"}, waiting)
+        self.assertEqual([f["also"] for f in found], [["R1CP"]])
+        self.assertEqual(found[0]["dated"], ["Implementation Date: 2027-01-04"])
+
+
+class Queue(unittest.TestCase):
+    def run_day(self, items, ai="off"):
+        watch.save_json(billing.ITEMS, items)
+        env = {"AI_DRAFTS": ai, "DISCORD_WEBHOOK_URL": watch.WEBHOOK_PREFIX + "0/fake"}
+        with mock.patch.dict(os.environ, env), mock.patch.object(watch, "send") as send, \
+                mock.patch("time.sleep"):
+            billing.draft()
+            billing.post()
+            billing.save()
+        return send, watch.load(billing.STATE, {})
+
+    def setUp(self):
+        self.old = os.getcwd()
+        self.tmp = tempfile.TemporaryDirectory()
+        os.chdir(self.tmp.name)
+
+    def tearDown(self):
+        os.chdir(self.old)
+        self.tmp.cleanup()
+
+    def test_extra_items_wait_and_never_age_out(self):
+        many = [sample(n) for n in range(5)]
+        send, state = self.run_day(many)
+        self.assertEqual(send.call_count, billing.MAX_PER_RUN)
+        self.assertEqual([w["id"] for w in state["waiting"]], ["cr:3", "cr:4"])
+        self.assertNotIn("summary", state["waiting"][0])
+        send, state = self.run_day(many[3:])
+        self.assertEqual(send.call_count, 2)
+        self.assertEqual(state["waiting"], [])
+        self.assertIn("R4CP", state["seen"])
+
+    def test_one_slot_is_kept_for_undated_items(self):
+        many = [sample(n) for n in range(4)] + [sample(9, effective_on=None)]
+        picked = billing.todays_cards(many, TODAY)
+        self.assertEqual([c["id"] for c in picked], ["cr:0", "cr:1", "cr:9"])
+
+    def test_failed_post_stays_in_line(self):
+        watch.save_json(billing.ITEMS, [sample(1)])
+        with mock.patch.dict(os.environ, {"AI_DRAFTS": "off"}):
+            billing.draft()
+        billing.save()  # nothing was posted
+        state = watch.load(billing.STATE, {})
+        self.assertEqual([w["id"] for w in state["waiting"]], ["cr:1"])
+        self.assertEqual(state["seen"], [])
+
+    def test_cms_watch_skips_what_billing_sent(self):
+        item = {"article": cms.CMS + "/files/document/mm14694-rates.pdf"}
+        self.assertTrue(cms.sent_by_billing(item, {"14694"}))
+        self.assertFalse(cms.sent_by_billing(item, {"14517"}))
+        self.assertFalse(cms.sent_by_billing({"article": None}, {"14694"}))
+
+
+if __name__ == "__main__":
+    unittest.main()
