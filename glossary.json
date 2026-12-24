@@ -1,4 +1,5 @@
 [
+ {"term": "CR (change request)", "match": "\\bCRs?\\b", "plain": "the document CMS uses to announce new or changed policies and procedures for its manuals", "source": "https://www.cms.gov/outreach-and-education/medicare-learning-network-mln/mlnmattersarticles/downloads/se0506.pdf"},
  {"term": "E/M visit", "match": "\\bE/M\\b|evaluation and management", "plain": "a visit where the clinician assesses a patient and manages their care, such as an office visit", "source": "https://www.cms.gov/files/document/mln907166-global-surgery-booklet.pdf"},
  {"term": "Revocation", "match": "revocation|revok", "plain": "Medicare cancelling a provider's billing enrollment. A retroactive one counts from an earlier date", "source": "https://www.cms.gov/files/document/r14076pi.pdf"},
  {"term": "Modifier 25", "match": "modifier[ -]25", "plain": "a tag saying the visit was significant work, separate from a procedure done the same day", "source": "https://www.cms.gov/files/document/mln907166-global-surgery-booklet.pdf"},

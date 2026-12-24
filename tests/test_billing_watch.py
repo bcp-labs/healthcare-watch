@@ -306,6 +306,38 @@ class PlainCards(unittest.TestCase):
         card = billing.format_card(sample(1, summary=""), TODAY)
         self.assertIn("Heads-up", card["fields"][0]["name"])
 
+    def test_penalties_are_never_stated_as_certain(self):
+        bad = dict(self.ANSWER, example="A clinic will lose its enrollment.",
+                   say="Once this takes effect, you will be subject to retroactive revocations.")
+        good = dict(self.ANSWER, example="Say Medicare revokes a clinic's enrollment.",
+                    say="Once this takes effect, Medicare can revoke enrollment retroactively.")
+        out = billing.parse_billing_draft(json.dumps(bad), False)
+        self.assertEqual((out["say"], out["example"]), ("", ""))
+        self.assertEqual(billing.parse_billing_draft(json.dumps(good), False)["say"], good["say"])
+        # A failed line gets one more try, and is left off if it fails again.
+        base = sample(1)
+        with mock.patch.object(cms, "run_claude", side_effect=[json.dumps(bad), json.dumps(good)]):
+            billing.add_draft(base, TODAY)
+        self.assertEqual(base["ai"]["say"], good["say"])
+        base = sample(1)
+        with mock.patch.object(cms, "run_claude", return_value=json.dumps(bad)):
+            billing.add_draft(base, TODAY)
+        names = " ".join(f["name"] for f in billing.format_card(base, TODAY)["fields"])
+        self.assertIn("plain English", names)
+        self.assertNotIn("Say to a clinician", names)
+
+    def test_no_policy_change_is_quoted(self):
+        line = "This CR does not involve any changes to policy."
+        text = ("SUMMARY OF CHANGES: Updates a chapter.\nEFFECTIVE DATE: January 4, 2027\n"
+                f"A. Background: Made-up.\nB. Policy: {line} \nIII. BUSINESS REQUIREMENTS TABLE")
+        self.assertEqual(billing.pdf_facts(text)["no_policy"], line)
+        base = sample(1, no_policy=line)
+        base["ai"] = {"heads_up": True, "headline": ""}
+        card = billing.format_card(base, TODAY)
+        self.assertIn(f'CMS says: "{line}"', card["fields"][0]["value"])
+        self.assertIn("CR (change request)", card["fields"][1]["value"])
+        self.assertEqual(billing.pdf_facts(text.replace(line, "Coverage changes."))["no_policy"], "")
+
     def test_glossary_is_well_formed(self):
         for entry in watch.load(billing.GLOSSARY, []):
             billing.re.compile(entry["match"])

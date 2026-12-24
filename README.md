@@ -132,7 +132,7 @@ It runs before the CMS watch. If a change is already in the newsletter, this ale
 
 A "Do this" line appears only when the source states a step for providers.
 
-When a card cannot say what changed, such as a code-only update, it is a short heads-up with no example and no countdown.
+When a card cannot say what changed, such as a code-only update, it is a short heads-up with no example and no countdown. If CMS states that policy did not change, the card quotes that line.
 
 ### How to use it
 1. Make a new Discord channel and a webhook for it.
