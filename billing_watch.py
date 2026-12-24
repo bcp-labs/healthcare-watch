@@ -172,7 +172,13 @@ def quotable(sentence):
 
 def split_sentences(text):
     held = ABBREVIATION.sub(lambda m: m.group(0).replace(".", "\x00"), cms.clean(text))
-    parts = [re.sub(r"\s+\d\.$", "", s).replace("\x00", ".") for s in cms.sentences(held)]
+    # The shared splitter drops any sentence with five digits, so request numbers are hidden from
+    # it and put back afterwards. Quotes stay word for word.
+    held = REQUEST_NUMBER.sub(
+        lambda m: re.sub(r"\d", lambda d: chr(0xE000 + int(d.group(0))), m.group(0)), held)
+    digits = {0xE000 + n: str(n) for n in range(10)}
+    parts = [re.sub(r"\s+\d\.$", "", s).replace("\x00", ".").translate(digits)
+             for s in cms.sentences(held)]
     return [s for s in parts if quotable(s)]
 
 

@@ -269,6 +269,11 @@ class PlainCards(unittest.TestCase):
         self.assertTrue(billing.quotable("Edits follow CR 14464."))
         self.assertFalse(billing.quotable("CR 14464 adds code 99213."))
         self.assertFalse(billing.quotable("Code A9598 is added."))
+        # Through the whole reader, with wording shaped like the real document.
+        text = ("SUMMARY OF CHANGES: The purpose is to update a manual to match the updates in CR\n"
+                "14464, October 2026. Code 99213 is added.\nEFFECTIVE DATE: January 11, 2027\n")
+        self.assertEqual(billing.pdf_facts(text)["summary"],
+                         "The purpose is to update a manual to match the updates in CR 14464, October 2026.")
 
     def test_rule_name_is_hidden_from_the_ai(self):
         base = sample(1, summary="Changes from the CY 2027 HH PPS final rule.")
