@@ -79,6 +79,16 @@ class Tests(unittest.TestCase):
             self.assertIsNone(watch.parse_draft(answer(say)), say)
         self.assertIsNone(watch.parse_draft("Sure! Here is your answer."))
 
+    def test_no_now_before_the_effective_date(self):
+        today = datetime.date(2026, 12, 24)
+        self.assertFalse(watch.in_effect("2027-01-01", today))
+        self.assertFalse(watch.in_effect(None, today))
+        self.assertTrue(watch.in_effect("2026-12-24", today))
+        early = json.dumps({"what": "A rule.", "who": "Prescribers",
+                            "say": "You can now prescribe this way."})
+        self.assertIsNone(watch.parse_draft(early))
+        self.assertIsNotNone(watch.parse_draft(early, started=True))
+
     def test_bad_webhook_is_refused_and_not_printed(self):
         with mock.patch.dict(os.environ, {"DISCORD_WEBHOOK_URL": "https://evil.example/SECRET"}):
             with self.assertRaises(SystemExit) as ctx:
