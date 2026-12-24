@@ -67,6 +67,8 @@ Example card (invented):
 > **Who it affects (AI draft):** Clinicians billing the made-up service
 > **Source:** Read the official page
 
+When a newsletter item links to a CMS article (MLN Matters PDF), the card also copies its effective date and key figures word for word. The PDF is read in the step that holds no secrets and is never saved. It uses one library, `pypdf`, pinned to an exact version and checked by hash. Lists that contain billing codes are not quoted.
+
 How to turn it on:
 1. Make a new Discord channel and a webhook for it.
 2. Create a GitHub environment called `cms-post`, limited to the `main` branch, and add the webhook there as the secret `DISCORD_WEBHOOK_URL`.

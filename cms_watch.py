@@ -21,6 +21,7 @@ import urllib.parse
 import urllib.request
 from html.parser import HTMLParser
 
+import cms_article
 import watch
 
 CMS = "https://www.cms.gov"
@@ -55,14 +56,17 @@ MONTHS = (r"(January|February|March|April|May|June|July|August|September|October
 HAS_DATE = re.compile(MONTHS + r" \d{1,2}\b|" + MONTHS + r",? 20\d\d|\b(CY|FY) ?20\d\d")
 
 
-def get(url):
+def get(url, raw=False):
     if not url.startswith(ALLOWED) and not url.startswith(FR_API):
         raise SystemExit("Refusing to fetch an unexpected address.")
     req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
     with urllib.request.urlopen(req, timeout=30) as resp:
         if not resp.geturl().startswith(("https://www.cms.gov/", "https://www.federalregister.gov/")):
             raise SystemExit("A source redirected somewhere unexpected.")
-        return resp.read(3_000_000).decode("utf-8", "replace")
+        data = resp.read(cms_article.MAX_BYTES + 1)
+    if raw:
+        return data
+    return data[:cms_article.MAX_BYTES].decode("utf-8", "replace")
 
 
 def clean(text):
@@ -205,6 +209,7 @@ def newsletter_items(url, day, html):
             "id": title_key(item["title"]), "title": safe_title(item["title"]),
             "section": item["section"], "url": url, "published": day.isoformat(),
             "source": "MLN Connects", "effective_on": None, "text": item["text"],
+            "article": cms_article.link(item["links"], CMS),
         })
     return out
 
@@ -232,7 +237,21 @@ def rule_items(today):
     return out
 
 
-def collect(today):
+def read_article(url):
+    """Facts from a CMS article, or None so the card falls back to the newsletter."""
+    try:
+        data = get(url, raw=True)
+        if len(data) > cms_article.MAX_BYTES:
+            return None
+        return cms_article.facts(cms_article.pdf_text(data))
+    except ImportError:
+        raise  # a missing reader should stop the run, loudly
+    except (Exception, SystemExit) as error:
+        print(f"Could not read an article ({type(error).__name__}): {url}")
+        return None
+
+
+def collect(today, everything=False):
     """Everything recent from both sources, with page text kept in memory only."""
     items = rule_items(today)
     for url, day in issue_urls(get(LISTING), today):
@@ -241,7 +260,7 @@ def collect(today):
     unique = {}
     for item in items:
         unique.setdefault(item["id"], item)  # repeats across weekly issues
-    seen = set(watch.load(STATE, {}).get("seen", []))
+    seen = set() if everything else set(watch.load(STATE, {}).get("seen", []))
     new = [i for i in unique.values() if i["id"] not in seen]
     return sorted(new, key=lambda i: (i["published"], i["id"]))
 
@@ -253,12 +272,21 @@ def output(name, value):
 
 
 def fetch():
-    items = collect(dt.date.today())
-    listed = [{k: i[k] for k in ("id", "title", "source", "published", "url")} for i in items]
+    check_only = os.environ.get("CHECK_ONLY") == "true"
+    items = collect(dt.date.today(), everything=check_only)  # a check shows sent items too
+    listed = []
+    for item in items:
+        entry = {k: item[k] for k in ("id", "title", "source", "published", "url")}
+        if item.get("article"):
+            time.sleep(1)
+            entry["article"], entry["facts"] = item["article"], read_article(item["article"])
+        listed.append(entry)
     watch.save_json(ITEMS, listed)
     print(f"{len(listed)} item(s) to look at.")
     for item in listed:
         print(f"- {item['published']} {item['source']}: {item['title']}")
+        if check_only and item.get("facts"):
+            print("  " + json.dumps(item["facts"]))
     output("count", len(listed))
 
 
@@ -330,12 +358,14 @@ def triage(items, sent_titles):
 def make_card(item, use_ai, today):
     """Only short, code-free fields leave this function. Dates are copied, never worked out."""
     lines = sentences(item["text"])
-    dated = [watch.clip(s, 300) for s in lines if HAS_DATE.search(s)][:3]
+    found = item.get("facts") or {}
+    dated = found.get("dates") or [watch.clip(s, 300) for s in lines if HAS_DATE.search(s)][:3]
     card = {
         "id": item["id"], "title": item["title"], "url": item["url"],
         "source": item["source"], "published": item["published"],
         "effective_on": item["effective_on"], "dated": dated,
         "first": watch.clip(" ".join(lines[:2]), 500), "ai": None,
+        "figures": found.get("figures", []), "more_figures": found.get("more_figures", False),
     }
     if use_ai:
         started = watch.in_effect(item["effective_on"], today)
@@ -351,11 +381,25 @@ def make_card(item, use_ai, today):
     return card
 
 
+def add_facts(item, entry):
+    """Fold the article facts found by the fetch step into the item."""
+    found = entry.get("facts")
+    if not found:
+        return
+    item["url"] = entry["article"]
+    item["effective_on"] = found["effective_on"]
+    item["facts"] = found
+    extra = [found["affected"], found["action"]] + found["figures"]
+    item["text"] += "\n" + "\n".join(x for x in extra if x)
+
+
 def draft():
     use_ai = os.environ.get("AI_DRAFTS") == "on"
     today = dt.date.today()
-    listed = {i["id"] for i in watch.load(ITEMS, [])}
+    listed = {i["id"]: i for i in watch.load(ITEMS, [])}
     items = [i for i in collect(today) if i["id"] in listed]
+    for item in items:
+        add_facts(item, listed[item["id"]])
     if not items:
         chosen = []
     elif use_ai:
@@ -385,6 +429,10 @@ def format_card(card, today=None):
     else:
         add("\U0001F4DD From the source", card["first"] or "Open the source.")
         add("\U0001F465 Who it affects", "No AI draft for this one. Check the source.")
+    if card.get("figures"):
+        more = "\n- More in the source." if card.get("more_figures") else ""
+        add("\U0001F522 Key figures, quoted from the source",
+            "\n".join(f"- {f}" for f in card["figures"]) + more)
     if card["dated"]:
         add("\U0001F4C5 Dates, quoted from the source", "\n".join(f"- {s}" for s in card["dated"]))
     add("\U0001F517 Source", f"[Read the official page]({card['url']})")

@@ -19,7 +19,8 @@ concurrency:
 
 jobs:
   fetch:
-    if: github.ref == 'refs/heads/main' && (vars.CMS_ALERT == 'on' || inputs.check_only == true)
+    # A check-only run uses no secrets, so it may also test a side branch.
+    if: (github.ref == 'refs/heads/main' && vars.CMS_ALERT == 'on') || inputs.check_only == true
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -30,8 +31,14 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - name: Install the pinned PDF reader
+        run: >
+          python3 -m pip install --require-hashes --only-binary=:all: --no-deps
+          --target "$RUNNER_TEMP/pylib" -r requirements-cms.txt
       - id: fetch
-        run: python3 cms_watch.py fetch
+        run: PYTHONPATH="$RUNNER_TEMP/pylib" python3 cms_watch.py fetch
+        env:
+          CHECK_ONLY: ${{ inputs.check_only == true }}
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
           name: cms-items

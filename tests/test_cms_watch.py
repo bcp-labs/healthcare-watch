@@ -108,5 +108,52 @@ class Backlog(unittest.TestCase):
             self.assertFalse(cms.recent(old, datetime.date(2027, 1, 20)))  # capped
 
 
+# Lines taken from a public CMS article (MM14694). The code example is invented.
+ARTICLE_TEXT = """mlnmatters MM14694
+Effective Date: January 1, 2027 Implementation Date: January 4, 2027
+Affected Providers
+\u2022 Rural health clinics (RHCs)
+\u2022 Physicians
+Action Needed
+Make sure your billing staff knows about these payment rates for CY 2027:
+\u2022 All-inclusive rate (AIR) payment limit
+Page 1 of 3
+Key Updates
+For CY 2027:
+\u2022 Payment limit per visit for independent and provider-based RHCs in hospitals with 50 or more beds
+is $178.00
+\u2022 Specified provider-based RHC payment limit is the greater of the:
+o CY 2026 payment limit per visit increased by a Medicare Economic Index (MEI) of 2.6%
+o RHC payment limit per visit of $178.00
+Background
+\u2022 Not a key figure: $1.00
+"""
+
+
+class Article(unittest.TestCase):
+    def test_dates_and_figures_are_copied_whole(self):
+        found = cms.cms_article.facts(ARTICLE_TEXT)
+        self.assertEqual(found["effective_on"], "2027-01-01")
+        self.assertEqual(found["affected"], "Rural health clinics (RHCs); Physicians")
+        self.assertEqual(len(found["figures"]), 2)
+        self.assertIn("50 or more beds is $178.00", found["figures"][0])
+        self.assertIn("greater of the: CY 2026", found["figures"][1])
+
+    def test_exceptions_and_codes_are_held_back(self):
+        text = ARTICLE_TEXT.replace("January 1, 2027", "January 1, 2027*").replace(
+            "For CY 2027:", "For CY 2027:\n\u2022 G9999 made-up service pays $5.00")
+        found = cms.cms_article.facts(text)
+        self.assertIsNone(found["effective_on"])
+        self.assertEqual(found["dates"][0], "Effective Date: January 1, 2027*")
+        self.assertEqual(found["figures"], [])
+
+    def test_only_cms_articles_are_followed(self):
+        good = "/files/document/mm14694-rural-health-clinic-update.pdf"
+        self.assertEqual(cms.cms_article.link([good], cms.CMS), cms.CMS + good)
+        self.assertIsNone(cms.cms_article.link(
+            ["https://example.com/files/document/mm14694-x.pdf", "/files/document/other.pdf"],
+            cms.CMS))
+
+
 if __name__ == "__main__":
     unittest.main()
