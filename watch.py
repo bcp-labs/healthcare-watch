@@ -110,6 +110,7 @@ Using only that data, reply with a JSON object and nothing else:
 The "say" sentence is spoken by me to the doctor. It tells the doctor something useful and calls
 the doctor "you". It is a statement. It is never a question, and never written as if the doctor
 were the one speaking (no "I" or "my").
+Timing, worked out from the official record: %s
 Do not include any digits, dates, month names or links. Dates are added separately.
 Do not add facts that are not in the data. If the data does not say who is affected,
 use "Not stated in the summary" for "who".
@@ -118,7 +119,23 @@ use "Not stated in the summary" for "who".
 DATA>>>"""
 
 
-def parse_draft(text):
+IN_EFFECT = ('The rule is already in effect. Use the present tense, such as "you can" or '
+             '"you must".')
+NOT_YET = ('The rule is NOT in effect yet. Write "what" and "say" in the future tense, such as '
+           '"once this takes effect, you will be able to". Never say "now", "currently" or '
+           '"already".')
+TOO_EARLY = re.compile(r"\b(now|currently|already)\b", re.I)
+
+
+def in_effect(effective_on, today):
+    """True only when the official effective date has arrived. No date means not confirmed."""
+    try:
+        return dt.date.fromisoformat(effective_on or "") <= today
+    except ValueError:
+        return False
+
+
+def parse_draft(text, started=False):
     """Accept the AI answer only if it is exactly the shape we asked for."""
     match = re.search(r"\{.*\}", text or "", re.S)
     if not match:
@@ -138,20 +155,23 @@ def parse_draft(text):
         out[key] = value
     if out["say"].endswith("?"):
         return None
+    if not started and TOO_EARLY.search(f"{out['what']} {out['say']}"):
+        return None
     return out
 
 
 def ask_claude(doc):
     record = json.dumps({k: doc.get(k) for k in ("title", "action", "abstract")})
+    started = in_effect(doc.get("effective_on"), dt.date.today())
     result = subprocess.run(
         ["claude", "-p", "--model", "sonnet", "--tools", "", "--safe-mode",
          "--strict-mcp-config", "--disable-slash-commands", "--setting-sources", "",
          "--no-session-persistence"],
-        input=PROMPT % record, capture_output=True, text=True, timeout=180)
+        input=PROMPT % (IN_EFFECT if started else NOT_YET, record), capture_output=True, text=True, timeout=180)
     if result.returncode != 0:
         print(f"Claude did not answer for {doc['document_number']}; posting facts only.")
         return None
-    return parse_draft(result.stdout)
+    return parse_draft(result.stdout, started)
 
 
 def draft():
