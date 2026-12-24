@@ -202,5 +202,52 @@ class Queue(unittest.TestCase):
         self.assertFalse(cms.sent_by_billing({"article": None}, {"14694"}))
 
 
+class PlainCards(unittest.TestCase):
+    ANSWER = {"headline": "Same-day visit may be paid less", "plain": "Once this starts, one service pays less.",
+              "example": "A patient has a checkup and a small procedure.", "who": "Office clinicians",
+              "say": "Your modifier visits on zero-day global days will be ranked."}
+
+    def card(self, **extra):
+        base = sample(1, summary="Modifier 25 on a 0-day global procedure.")
+        base["ai"] = billing.parse_billing_draft(json.dumps(self.ANSWER), False)
+        base.update(extra)
+        return billing.format_card(base, TODAY)
+
+    def test_plain_layout(self):
+        card = self.card()
+        names = " ".join(f["name"] for f in card["fields"])
+        self.assertEqual(card["title"], self.ANSWER["headline"])
+        for part in ("plain English", "Example (made up", "Say to a clinician", "Words to know"):
+            self.assertIn(part, names)
+        self.assertIn("Official title: Item 1", card["fields"][-1]["value"])
+        self.assertNotIn("Do this", names)
+
+    def test_bad_extras_are_dropped_and_core_is_kept(self):
+        answer = dict(self.ANSWER, headline="Cut by 50%", example="It is now paid less.")
+        out = billing.parse_billing_draft(json.dumps(answer), False)
+        self.assertEqual((out["headline"], out["example"]), ("", ""))
+        self.assertIn("pays less", out["what"])
+        self.assertIsNone(billing.parse_billing_draft("no json", False))
+
+    def test_do_this_quotes_provider_steps_only(self):
+        text = ("Physicians must postmark changes before December 31. "
+                "Contractors shall notify providers no later than November 1. "
+                "Payment changes next year.")
+        self.assertEqual(billing.actions_from(text),
+                         ["Physicians must postmark changes before December 31."])
+
+    def test_contractor_timeline_is_shortened_and_flagged(self):
+        line = "IMPLEMENTATION DATE: November 14, 2026 - no later than 10 days for BRs related to files"
+        self.assertEqual(billing.date_quote(line), "IMPLEMENTATION DATE: November 14, 2026 "
+                         "(first date listed; more contractor timelines in the source)")
+        plain = "IMPLEMENTATION DATE: January 4, 2027"
+        self.assertEqual(billing.date_quote(plain), plain)
+
+    def test_glossary_is_well_formed(self):
+        for entry in watch.load(billing.GLOSSARY, []):
+            billing.re.compile(entry["match"])
+            self.assertTrue(entry["source"].startswith(billing.CMS + "/"))
+
+
 if __name__ == "__main__":
     unittest.main()

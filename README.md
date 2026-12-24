@@ -120,13 +120,17 @@ It runs before the CMS watch. If a change is already in the newsletter, this ale
 
 ### Example (fake data)
 
-> **Made-up payment reduction for same-day services**
+> **A made-up same-day visit may be paid less**
 > **Takes effect January 1 of a made-up year**
-> **Say to a clinician (AI draft):** Once this takes effect, you may see a lower payment on one of two same-day services.
-> **What changed (AI draft):** A made-up instruction used to show the format.
+> **In plain English (AI draft):** Once this starts, one of two same-day services pays less.
+> **Example (made up by AI):** A patient has a checkup and a small procedure in one appointment.
+> **Say to a clinician (AI draft):** Once this takes effect, you may see a lower payment on one of the two services.
 > **Who it affects (AI draft):** Clinicians billing the made-up services
+> **Words to know:** short definitions from `glossary.json`
 > **Key figures, quoted from the source:** "The lower service is paid at 80 percent."
-> **Source:** Read the official page
+> **Source:** Official title and link
+
+A "Do this" line appears only when the source states a step for providers.
 
 ### How to use it
 1. Make a new Discord channel and a webhook for it.
@@ -136,7 +140,7 @@ It runs before the CMS watch. If a change is already in the newsletter, this ale
 To test that the sources load without posting anything, run **Billing watch** from the Actions tab with "check only" ticked.
 
 ### Where a human stays in charge
-AI picks which items matter and writes the plain-English lines. Titles, links, dates and figures are copied from the source. An audit finding is labelled as a finding, because it is not a new rule. Read the source before repeating anything.
+AI picks which items matter and writes the headline, plain-English lines and made-up example. Official titles, links, dates, figures and "Do this" lines are copied from the source. Long contractor timelines are cut after the first date, and the card says so. Definitions in `glossary.json` are written by hand, with a CMS page listed for each. An audit finding is labelled as a finding, because it is not a new rule. Read the source before repeating anything.
 
 ### Security and limits
 - The billing webhook and the Claude token are used in separate jobs. Both live in environment secrets.
