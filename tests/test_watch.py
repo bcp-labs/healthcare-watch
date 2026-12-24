@@ -1,3 +1,4 @@
+import datetime
 import json
 import os
 import sys
@@ -49,21 +50,33 @@ class Tests(unittest.TestCase):
                 watch.search("telemedicine", "2026-01-01")
 
     def test_message(self):
-        text = watch.format_message(DEA, {"who": "Prescribers", "say": "Check the new DEA rule."})
-        self.assertIn("2027-01-01", text)
-        self.assertIn("(AI draft)", text)
-        self.assertIn(DEA["html_url"], text)
-        self.assertLessEqual(len(text), 2000)
+        ai = {"what": "A new registration.", "who": "Prescribers", "say": "You may want to check it."}
+        card = watch.format_message(DEA, ai, today=datetime.date(2026, 12, 24))
+        self.assertIn("January 1, 2027 (in 8 days)", card["description"])
+        self.assertEqual(card["color"], watch.RED)
+        self.assertEqual(card["url"], DEA["html_url"])
+        self.assertIn("Say to a doctor (AI draft)", card["fields"][0]["name"])
+        self.assertLessEqual(len(json.dumps(card)), 6000)
+
+    def test_date_colors(self):
+        today = datetime.date(2026, 12, 24)
+        for date, color in [("2027-03-01", watch.AMBER), ("2027-08-15", watch.BLUE),
+                            ("2026-12-01", watch.GREEN), (None, watch.GRAY)]:
+            self.assertEqual(watch.timing(date, today)[1], color, date)
 
     def test_missing_date_is_not_guessed(self):
-        self.assertIn("Not listed in the record", watch.format_message(NO_DATE, None))
+        card = watch.format_message(NO_DATE, None)
+        self.assertIn("not listed in the record", card["description"])
+        self.assertEqual(card["color"], watch.GRAY)
 
     def test_bad_ai_answers_are_rejected(self):
-        good = json.dumps({"who": "Prescribers", "say": "There is a new telemedicine rule."})
-        self.assertIsNotNone(watch.parse_draft(good))
+        def answer(say):
+            return json.dumps({"what": "A rule.", "who": "Prescribers", "say": say})
+        self.assertIsNotNone(watch.parse_draft(answer("There is a new telemedicine rule.")))
         for say in ["It starts January first.", "Apply within 30 days.",
-                    "Go to https://evil.example now.", "@everyone look"]:
-            self.assertIsNone(watch.parse_draft(json.dumps({"who": "x", "say": say})), say)
+                    "Go to https://evil.example now.", "@everyone look",
+                    "Does this rule apply to my practice?"]:
+            self.assertIsNone(watch.parse_draft(answer(say)), say)
         self.assertIsNone(watch.parse_draft("Sure! Here is your answer."))
 
     def test_bad_webhook_is_refused_and_not_printed(self):
