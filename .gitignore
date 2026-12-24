@@ -1,1 +1,6 @@
+.env
+.env.*
+!.env.example
 work/
+__pycache__/
+tools/node_modules/
