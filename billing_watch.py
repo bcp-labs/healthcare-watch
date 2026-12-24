@@ -69,6 +69,8 @@ NO_POLICY = re.compile(r"^This (?:CR|Change Request|instruction)\b.{0,40}\b(?:do
 # Tells a reader that a penalty is certain when it only reaches some providers.
 THREAT = re.compile(r"\bwill (?:also |then )?(?:be subject to|lose|face|cancel|revoke|deny|"
                     r"(?:be|get|have (?:its|their|your) \w+) (?:revoked|denied|cancell?ed|audited))\b", re.I)
+# The cover page lists this attachment only when new manual text comes with the document.
+MANUAL_TEXT = re.compile(r"IV\.\s*ATTACHMENTS:?.{0,150}?\bManual Instruction", re.S | re.I)
 # A duty stated as if it applies today, and the words that say when it starts.
 DUTY = re.compile(r"(?<!will )\b(?:must|ha(?:ve|s) to|needs? (?:to|an?))\b", re.I)
 WHEN = re.compile(r"\b(after|once|until|starting|beginning|when|from then)\b", re.I)
@@ -239,7 +241,8 @@ def item(ident, source, title, url, published, **extra):
     base = {"id": ident, "source": source, "title": cms.safe_title(title), "url": url,
             "published": published, "also": [], "effective_on": None, "dated": [],
             "figures": [], "more_figures": False, "summary": "", "mm": None, "no_ai": False,
-            "feed": None, "rank": 0, "todo": [], "detail": "", "no_policy": ""}
+            "feed": None, "rank": 0, "todo": [], "detail": "", "no_policy": "",
+            "manual_text": False}
     base.update(extra)
     return base
 
@@ -322,6 +325,7 @@ def pdf_facts(text):
         "effective_on": long_date(plain.group(0)).isoformat() if plain else None,
         "dated": dated, "figures": figures, "more_figures": more,
         "todo": actions_from(body),
+        "manual_text": bool(MANUAL_TEXT.search(text)),
         "no_policy": next((s for s in split_sentences(policy.group(1) if policy else "")
                            if NO_POLICY.search(s) and len(s) <= 300), ""),
     }
@@ -355,6 +359,7 @@ def transmittal_item(entry, facts):
         summary="" if code_list else facts.get("summary", ""),
         todo=[] if code_list else facts.get("todo", []),
         no_policy="" if code_list else facts.get("no_policy", ""),
+        manual_text=facts.get("manual_text", False),
         detail="" if code_list else facts.get("detail", ""))
 
 
@@ -522,7 +527,7 @@ def fetch():
     for found in items:
         print(f"- {found['published']} {found['source']}: {found['title']}")
         if check_only:
-            print("  " + json.dumps({k: found[k] for k in ("effective_on", "dated", "figures")}))
+            print("  " + json.dumps({k: found[k] for k in ("effective_on", "dated", "figures", "manual_text")}))
     cms.output("count", len(items))
     cms.output("broken", ", ".join(broken))
 
@@ -776,6 +781,10 @@ def format_card(card, today=None):
             add("\U0001F4AC Say to a clinician (AI draft)", f"> {ai['say']}")
         if not ai["who"].lower().startswith("not stated"):
             add("\U0001F465 Who it affects (AI draft)", ai["who"])
+        if card.get("manual_text"):  # fixed wording, no AI
+            add("\U0001F4CC Before you rely on this",
+                "This card covers CMS's summary. The manual text in the source may add conditions "
+                "or documentation rules.")
     else:
         if card["no_ai"]:
             add("\U0001F4DD What this is",

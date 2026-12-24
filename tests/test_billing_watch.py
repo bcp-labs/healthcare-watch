@@ -375,6 +375,16 @@ class PlainCards(unittest.TestCase):
         base["title"] = "Change from 1/15/2027 to 2/16/2027"
         self.assertNotIn("official title", billing.format_card(base, TODAY)["description"])
 
+    def test_manual_text_adds_a_caution(self):
+        cover = ("II. CHANGES IN MANUAL INSTRUCTIONS: (N/A if manual is not updated)\nIII. FUNDING:\n"
+                 "IV. ATTACHMENTS:\n%s\nAttachment - Business Requirements")
+        self.assertTrue(billing.pdf_facts(cover % "Business Requirements\nManual Instruction")["manual_text"])
+        self.assertFalse(billing.pdf_facts(cover % "Recurring Update Notification")["manual_text"])
+        def names(**extra):
+            return " ".join(f["name"] for f in self.card(**extra)["fields"])
+        self.assertIn("Before you rely on this", names(manual_text=True))
+        self.assertNotIn("Before you rely on this", names())
+
     def test_glossary_is_well_formed(self):
         for entry in watch.load(billing.GLOSSARY, []):
             billing.re.compile(entry["match"])
