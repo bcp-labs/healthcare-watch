@@ -1,3 +1,259 @@
 {
-  "seen": []
+  "last_checked": "2026-12-24",
+  "waiting": [
+    {
+      "id": "cr:14687:07ce2b8f",
+      "url": "https://www.cms.gov/files/document/r14056cp.pdf",
+      "published": "2026-11-24",
+      "number": "R14056CP",
+      "also": [
+        "R14056CP"
+      ],
+      "feed": {
+        "cr": "14687",
+        "mm": "14687",
+        "implementation": "2027-01-04",
+        "subject": "National Fee Schedule for Vaccine Administration Quarterly Update - January 2027"
+      },
+      "rank": 10
+    },
+    {
+      "id": "cr:14610:32aebcb6",
+      "url": "https://www.cms.gov/files/document/r14076pi.pdf",
+      "published": "2026-12-10",
+      "number": "R14076PI",
+      "also": [
+        "R14076PI"
+      ],
+      "feed": {
+        "cr": "14610",
+        "mm": null,
+        "implementation": "2027-01-04",
+        "subject": "Incorporation of Recent Provider Enrollment Regulatory Changes into Chapter 10 of CMS Publication (Pub.) 100-08 - Calendar Year (CY) 2027 Home Health Prospective Payment System (HH PPS) Final Rule"
+      },
+      "rank": 13
+    },
+    {
+      "id": "cr:14487:8a062be3",
+      "url": "https://www.cms.gov/files/document/r14075cp.pdf",
+      "published": "2026-12-10",
+      "number": "R14075CP",
+      "also": [
+        "R14075CP"
+      ],
+      "feed": {
+        "cr": "14487",
+        "mm": null,
+        "implementation": "2027-01-11",
+        "subject": "Update to the Internet Only Manual (IOM) Publication 100-04, Chapters 13, 17 and 32 for Coding Revisions to National Coverage Determination (NCDs) - October 2026 Change Request (CR) 14464"
+      },
+      "rank": 12
+    },
+    {
+      "id": "cr:14719:f4752cb8",
+      "url": "https://www.cms.gov/files/document/r14095msp.pdf",
+      "published": "2026-12-22",
+      "number": "R14095MSP",
+      "also": [
+        "R14095MSP"
+      ],
+      "feed": {
+        "cr": "14719",
+        "mm": null,
+        "implementation": "2027-01-27",
+        "subject": "Update to 100-05, Chapter 5, Section 70.1.1 - Frequency of Reviews and Hospital Selection Criteria"
+      },
+      "rank": 14
+    },
+    {
+      "id": "cr:14659:4c5d4f2f",
+      "url": "https://www.cms.gov/files/document/r14077fm.pdf",
+      "published": "2026-12-10",
+      "number": "R14077FM",
+      "also": [
+        "R14077FM"
+      ],
+      "feed": {
+        "cr": "14659",
+        "mm": null,
+        "implementation": "2027-02-10",
+        "subject": "Revision of Bankruptcy Language in Medicare Overpayment Correspondence"
+      },
+      "rank": 15
+    },
+    {
+      "id": "cr:14710:64400fe2",
+      "url": "https://www.cms.gov/files/document/r14088bp.pdf",
+      "published": "2026-12-17",
+      "number": "R14088BP",
+      "also": [
+        "R14088BP"
+      ],
+      "feed": {
+        "cr": "14710",
+        "mm": "14710",
+        "implementation": "2027-03-23",
+        "subject": "Manual Updates Adding language to Chapter 7 of the Medicare Benefit Policy Manual \u2013 Home Health Services"
+      },
+      "rank": 3
+    },
+    {
+      "id": "cr:14695:971b78c0",
+      "url": "https://www.cms.gov/files/document/r14059cp.pdf",
+      "published": "2026-11-25",
+      "number": "R14059CP",
+      "also": [
+        "R14059CP"
+      ],
+      "feed": {
+        "cr": "14695",
+        "mm": null,
+        "implementation": "2027-04-05",
+        "subject": "April 2027 Bi-Annual Update of the International Classification of Diseases, Tenth Revision, Clinical Modification (ICD-10-CM)&nbsp;"
+      },
+      "rank": 9
+    },
+    {
+      "id": "cr:14716:971b78c0",
+      "url": "https://www.cms.gov/files/document/r14082cp.pdf",
+      "published": "2026-12-10",
+      "number": "R14082CP",
+      "also": [
+        "R14082CP"
+      ],
+      "feed": {
+        "cr": "14716",
+        "mm": null,
+        "implementation": "2027-04-05",
+        "subject": "Claims Adjustment Reason Code (CARC), Remittance Advice Remark Code (RARC), Medicare Remit Easy Print (MREP), and PC Print Update"
+      },
+      "rank": 16
+    },
+    {
+      "id": "cr:14632:50cd0840",
+      "url": "https://www.cms.gov/files/document/r14065bp.pdf",
+      "published": "2026-12-03",
+      "number": "R14065BP",
+      "also": [
+        "R14065BP"
+      ],
+      "feed": {
+        "cr": "14632",
+        "mm": "14632",
+        "implementation": "2027-01-04",
+        "subject": "Manual Updates Adding language to the Hospice Election Statement, the Hospice Election Statement Addendum, Hospice Discharge Guidance, and Timing and Content of Certification&nbsp;"
+      },
+      "rank": 1
+    },
+    {
+      "id": "cr:14585:effd4827",
+      "url": "https://www.cms.gov/files/document/r13953cp.pdf",
+      "published": "2026-12-03",
+      "number": "R13953CP",
+      "also": [
+        "R13953CP"
+      ],
+      "feed": {
+        "cr": "14585",
+        "mm": null,
+        "implementation": "2027-02-03",
+        "subject": "&nbsp;Updated Claims Processing Instructions for National Coverage Decision (NCD) 20.4- Implantable Cardiac Defibrillators (ICDs)"
+      },
+      "rank": 11
+    },
+    {
+      "id": "idr:1db550262734cda2",
+      "url": "https://www.cms.gov/nosurprises/notices",
+      "published": "2026-12-15",
+      "number": null,
+      "also": [],
+      "feed": null,
+      "rank": 5
+    },
+    {
+      "id": "cr:14657:c8254199",
+      "url": "https://www.cms.gov/files/document/r14086ncd.pdf",
+      "published": "2026-12-16",
+      "number": "R14086NCD",
+      "also": [
+        "R14086NCD",
+        "R14086CP"
+      ],
+      "feed": {
+        "cr": "14657",
+        "mm": "14657",
+        "implementation": "2027-04-05",
+        "subject": "Transcatheter Aortic Valve Replacement (TAVR)"
+      },
+      "rank": 7
+    },
+    {
+      "id": "https://oig.hhs.gov/reports/all/2026/medicare-improperly-paid-96-million-and-could-have-saved-27-million-for-hyaluronic-acid-knee-injections/",
+      "url": "https://oig.hhs.gov/reports/all/2026/medicare-improperly-paid-96-million-and-could-have-saved-27-million-for-hyaluronic-acid-knee-injections/",
+      "published": "2026-12-21",
+      "number": null,
+      "also": [],
+      "feed": null,
+      "rank": 2
+    },
+    {
+      "id": "cr:14701:c6c026a2",
+      "url": "https://www.cms.gov/files/document/r14092ncd.pdf",
+      "published": "2026-12-22",
+      "number": "R14092NCD",
+      "also": [
+        "R14092NCD"
+      ],
+      "feed": {
+        "cr": "14701",
+        "mm": null,
+        "implementation": "2027-04-12",
+        "subject": "NCD 110.23 Autologous Stem Cell Transplantation (AuSCT) for Multiple Myeloma (MM)"
+      },
+      "rank": 8
+    }
+  ],
+  "seen": [
+    "cr:14517:07ce2b8f",
+    "R14071OTN",
+    "cr:14666:07ce2b8f",
+    "R14018CP",
+    "cr:14672:aab1eecd",
+    "R14040CP",
+    "cr:14577:030357fe",
+    "R14091PI",
+    "cr:14674:07ce2b8f",
+    "R14030CP",
+    "cr:14573:f1c34917",
+    "R14074OTN",
+    "cr:14681:1c098230",
+    "R14073OTN",
+    "cr:14551:07ce2b8f",
+    "R14069CP",
+    "cr:14699:971b78c0",
+    "R14068CP",
+    "cr:14643:07ce2b8f",
+    "R14054DEMO",
+    "cr:14685:07ce2b8f",
+    "R14034FM",
+    "cr:14697:07ce2b8f",
+    "R14058CP",
+    "https://oig.hhs.gov/reports/all/2026/transplant-hospitals-billed-other-transplant-hospitals-for-organs-in-accordance-with-medicare-guidance/",
+    "https://oig.hhs.gov/reports/all/2026/saint-anthony-hospital-received-at-least-3-million-in-medicare-overpayments/",
+    "https://oig.hhs.gov/reports/all/2026/medicare-reimbursed-transplant-hospitals-approximately-475000-for-organ-acquisition-costs-that-did-not-comply-with-medicare-requirements/"
+  ],
+  "sent": [
+    {
+      "title": "Reduction of Payment for Separately Identifiable Evaluation and Management Services Billed with Modifier 25 on the Same Day as a 0-Day Global Surgical Procedure",
+      "mm": null
+    },
+    {
+      "title": "2027 Annual Update of Per-Beneficiary Threshold Amounts",
+      "mm": null
+    },
+    {
+      "title": "Calendar Year (CY) 2027 Participation Enrollment and Medicare Participating Physicians and Suppliers Directory (MEDPARD) Procedures",
+      "mm": null
+    }
+  ]
 }
