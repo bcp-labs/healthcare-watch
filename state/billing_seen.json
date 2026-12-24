@@ -2,6 +2,38 @@
   "last_checked": "2026-12-24",
   "waiting": [
     {
+      "id": "cr:14610:32aebcb6",
+      "url": "https://www.cms.gov/files/document/r14076pi.pdf",
+      "published": "2026-12-10",
+      "number": "R14076PI",
+      "also": [
+        "R14076PI"
+      ],
+      "feed": {
+        "cr": "14610",
+        "mm": null,
+        "implementation": "2027-01-04",
+        "subject": "Incorporation of Recent Provider Enrollment Regulatory Changes into Chapter 10 of CMS Publication (Pub.) 100-08 - Calendar Year (CY) 2027 Home Health Prospective Payment System (HH PPS) Final Rule"
+      },
+      "rank": 0
+    },
+    {
+      "id": "cr:14487:8a062be3",
+      "url": "https://www.cms.gov/files/document/r14075cp.pdf",
+      "published": "2026-12-10",
+      "number": "R14075CP",
+      "also": [
+        "R14075CP"
+      ],
+      "feed": {
+        "cr": "14487",
+        "mm": null,
+        "implementation": "2027-01-11",
+        "subject": "Update to the Internet Only Manual (IOM) Publication 100-04, Chapters 13, 17 and 32 for Coding Revisions to National Coverage Determination (NCDs) - October 2026 Change Request (CR) 14464"
+      },
+      "rank": 0
+    },
+    {
       "id": "cr:14710:64400fe2",
       "url": "https://www.cms.gov/files/document/r14088bp.pdf",
       "published": "2026-12-17",
@@ -137,10 +169,6 @@
     "R14056CP",
     "cr:14632:50cd0840",
     "R14065BP",
-    "cr:14610:32aebcb6",
-    "R14076PI",
-    "cr:14487:8a062be3",
-    "R14075CP",
     "cr:14585:effd4827",
     "R13953CP"
   ],
@@ -164,14 +192,6 @@
     {
       "title": "Manual Updates Adding language to the Hospice Election Statement, the Hospice Election Statement Addendum, Hospice Discharge Guidance, and Timing and Content of Certification",
       "mm": "14632"
-    },
-    {
-      "title": "Incorporation of Recent Provider Enrollment Regulatory Changes into Chapter 10 of CMS Publication (Pub.) 100-08 - Calendar Year (CY) 2027 Home Health Prospective Payment System (HH PPS) Final Rule",
-      "mm": null
-    },
-    {
-      "title": "Update to the Internet Only Manual (IOM) Publication 100-04, Chapters 13, 17 and 32 for Coding Revisions to National Coverage Determination (NCDs) - October 2026 Change Request (CR)",
-      "mm": null
     },
     {
       "title": "Updated Claims Processing Instructions for National Coverage Decision (NCD) 20.4- Implantable Cardiac Defibrillators (ICDs)",
