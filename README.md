@@ -144,7 +144,7 @@ AI picks which items matter and writes the headline, plain-English lines and mad
 
 ### Security and limits
 - The billing webhook and the Claude token are used in separate jobs. Both live in environment secrets.
-- The run files and state file hold short, code-free lines and links. Full pages and PDFs are never saved.
+- The run files hold code-free excerpts and links, and the state file holds links and titles. Full pages and PDFs are never saved.
 - Each site's `robots.txt` is checked first. If it disallows a page or cannot be read, that source is skipped and the run is marked failed.
 - X12 code lists are never fetched or quoted, because X12's terms restrict automated access, copying and AI use. A code list update card shows its title and dates only.
 - Commercial payers, Medicare contractor sites and state Medicaid programs are not read.

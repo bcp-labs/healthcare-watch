@@ -2,6 +2,22 @@
   "last_checked": "2026-12-24",
   "waiting": [
     {
+      "id": "cr:14610:32aebcb6",
+      "url": "https://www.cms.gov/files/document/r14076pi.pdf",
+      "published": "2026-12-10",
+      "number": "R14076PI",
+      "also": [
+        "R14076PI"
+      ],
+      "feed": {
+        "cr": "14610",
+        "mm": null,
+        "implementation": "2027-01-04",
+        "subject": "Incorporation of Recent Provider Enrollment Regulatory Changes into Chapter 10 of CMS Publication (Pub.) 100-08 - Calendar Year (CY) 2027 Home Health Prospective Payment System (HH PPS) Final Rule"
+      },
+      "rank": 0
+    },
+    {
       "id": "cr:14487:8a062be3",
       "url": "https://www.cms.gov/files/document/r14075cp.pdf",
       "published": "2026-12-10",
@@ -167,8 +183,6 @@
     "R14077FM",
     "cr:14687:07ce2b8f",
     "R14056CP",
-    "cr:14610:32aebcb6",
-    "R14076PI",
     "cr:14632:50cd0840",
     "R14065BP"
   ],
@@ -188,10 +202,6 @@
     {
       "title": "National Fee Schedule for Vaccine Administration Quarterly Update - January 2027",
       "mm": "14687"
-    },
-    {
-      "title": "Incorporation of Recent Provider Enrollment Regulatory Changes into Chapter 10 of CMS Publication (Pub.) 100-08 - Calendar Year (CY) 2027 Home Health Prospective Payment System (HH PPS) Final Rule",
-      "mm": null
     },
     {
       "title": "Manual Updates Adding language to the Hospice Election Statement, the Hospice Election Statement Addendum, Hospice Discharge Guidance, and Timing and Content of Certification",

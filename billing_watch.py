@@ -195,7 +195,7 @@ def item(ident, source, title, url, published, **extra):
     base = {"id": ident, "source": source, "title": cms.safe_title(title), "url": url,
             "published": published, "also": [], "effective_on": None, "dated": [],
             "figures": [], "more_figures": False, "summary": "", "mm": None, "no_ai": False,
-            "feed": None, "rank": 0, "todo": []}
+            "feed": None, "rank": 0, "todo": [], "detail": ""}
     base.update(extra)
     return base
 
@@ -265,7 +265,14 @@ def pdf_facts(text):
     # The summary alone is often just a purpose line, so the policy section is read too.
     body = " ".join(part.group(1) for part in (summary, policy) if part)
     figures, more = figures_from(body, payments_only=True)
+    # Some documents say almost nothing under Policy and put the changes under Background.
+    detail = ""
+    background = re.search(r"\bA\.\s*Background:?(.*?)(?=\bB\.\s*Policy)", text, re.S)
+    thin = not policy or len(" ".join(split_sentences(policy.group(1)))) < 300
+    if background and thin:
+        detail = watch.clip(" ".join(split_sentences(f"{body} {background.group(1)}")), 12000)
     return {
+        "detail": detail,
         "subject": cms.clean(subject.group(1)) if subject else "",
         "summary": watch.clip(" ".join(split_sentences(body)), 3000),
         "effective_on": long_date(plain.group(0)).isoformat() if plain else None,
@@ -300,7 +307,8 @@ def transmittal_item(entry, facts):
         figures=[] if code_list else facts.get("figures", []),
         more_figures=not code_list and facts.get("more_figures", False),
         summary="" if code_list else facts.get("summary", ""),
-        todo=[] if code_list else facts.get("todo", []))
+        todo=[] if code_list else facts.get("todo", []),
+        detail="" if code_list else facts.get("detail", ""))
 
 
 def newsletter_articles(today):
@@ -514,11 +522,15 @@ Using only that data, reply with a JSON object and nothing else:
 {"headline": "what this is about in everyday words, under 12 words",
  "plain": "what changes, for a smart person new to billing, short sentences, no jargon, under 50 words",
  "example": "one short made-up situation showing what this means in an office, under 45 words",
- "who": "who it affects, under 25 words",
+ "who": "which providers or patients it affects, under 25 words",
  "say": "one sentence I can say to an expert clinician using the correct billing terms, under 45 words"}
 The "say" sentence calls the clinician "you" and is a statement, never a question, with no "I" or "my".
 Keep every limit the data states, such as which clinicians, settings, patients or conditions
 qualify. Never make it sound broader than it is. If it is only a reminder, say so.
+A title may name the larger rule a change came from. Do not limit the headline or any line to that
+rule's setting unless the data says only that setting is affected.
+Lead with what a provider has to do or could lose money on, ahead of general background.
+"who" never names Medicare contractors. They process the change and are not who it affects.
 The example illustrates only what the data says. It never adds a rule, an amount or an outcome.
 Timing: %s
 Do not include any digits, dates, month names, billing codes or links, even in the example. Write
@@ -559,7 +571,7 @@ def add_draft(card, today):
         timing = watch.IN_EFFECT if started else watch.NOT_YET
     else:
         timing = cms.UNKNOWN
-    record = json.dumps({"title": card["title"], "text": card["summary"]})
+    record = json.dumps({"title": card["title"], "text": card.get("detail") or card["summary"]})
     try:
         card["ai"] = parse_billing_draft(cms.run_claude(BILLING_PROMPT % (timing, record)), started)
     except (OSError, subprocess.TimeoutExpired):
@@ -628,10 +640,8 @@ def draft():
           f"{len(fresh) - len(chosen)} left out.")
 
 
-def words_to_know(card):
-    """Definitions we wrote and checked ourselves, for the terms this card uses."""
-    ai = card.get("ai") or {}
-    text = " ".join([card["title"], card["summary"], *card["figures"], *ai.values()])
+def words_to_know(text):
+    """Definitions we wrote and checked ourselves, for terms a reader can see on the card."""
     return [f"- **{g['term']}:** {g['plain']}" for g in watch.load(GLOSSARY, [])
             if re.search(g["match"], text, re.I)][:4]
 
@@ -665,7 +675,8 @@ def format_card(card, today=None):
             add("\U0001F9E9 Example (made up by AI)", ai["example"])
         todo()
         add("\U0001F4AC Say to a clinician (AI draft)", f"> {ai['say']}")
-        add("\U0001F465 Who it affects (AI draft)", ai["who"])
+        if not ai["who"].lower().startswith("not stated"):
+            add("\U0001F465 Who it affects (AI draft)", ai["who"])
     else:
         if card["no_ai"]:
             add("\U0001F4DD What this is",
@@ -674,9 +685,7 @@ def format_card(card, today=None):
             add("\U0001F4DD From the source",
                 watch.clip(card["summary"], 500) or "Open the source.")
         todo()
-    words = words_to_know(card)
-    if words:
-        add("\U0001F4D6 Words to know", "\n".join(words))
+    glossary_at = len(fields)
     if card["figures"]:
         more = "\n- More in the source." if card["more_figures"] else ""
         add("\U0001F522 Key figures, quoted from the source",
@@ -685,6 +694,11 @@ def format_card(card, today=None):
         add("\U0001F4C5 Dates, quoted from the source",
             "\n".join(f"- {date_quote(s)}" for s in card["dated"]))
     headline = ai.get("headline") if ai else ""
+    seen_text = " ".join([headline or "", card["title"], *(f["value"] for f in fields)])
+    words = words_to_know(seen_text)
+    if words:
+        fields.insert(glossary_at, {"name": "\U0001F4D6 Words to know",
+                                    "value": "\n".join(words)[:1024], "inline": False})
     official = f"Official title: {card['title']}\n" if headline else ""
     add("\U0001F517 Source", f"{official}[Read the official page]({card['url']})")
     if card["source"] == AUDIT:

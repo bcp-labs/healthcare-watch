@@ -243,6 +243,27 @@ class PlainCards(unittest.TestCase):
         plain = "IMPLEMENTATION DATE: January 4, 2027"
         self.assertEqual(billing.date_quote(plain), plain)
 
+    def test_glossary_ignores_text_not_on_the_card(self):
+        card = self.card(summary="Contractors and MACs shall test the file.")
+        words = [f["value"] for f in card["fields"] if "Words to know" in f["name"]][0]
+        self.assertNotIn("MAC", words)
+
+    def test_unstated_who_is_hidden(self):
+        base = sample(1)
+        base["ai"] = billing.parse_billing_draft(
+            json.dumps(dict(self.ANSWER, who="Not stated in the source")), False)
+        names = " ".join(f["name"] for f in billing.format_card(base, TODAY)["fields"])
+        self.assertNotIn("Who it affects", names)
+
+    def test_thin_policy_reads_the_background(self):
+        text = ("SUBJECT: Made-up Enrollment Change\nI. SUMMARY OF CHANGES: Updates a chapter.\n"
+                "EFFECTIVE DATE: January 4, 2027\nII. GENERAL INFORMATION\n"
+                "A. Background: Providers can lose enrollment back to an earlier day.\n"
+                "B. Policy: Made-up final rule.\nIII. BUSINESS REQUIREMENTS TABLE")
+        facts = billing.pdf_facts(text)
+        self.assertIn("lose enrollment", facts["detail"])
+        self.assertNotIn("lose enrollment", facts["summary"])
+
     def test_glossary_is_well_formed(self):
         for entry in watch.load(billing.GLOSSARY, []):
             billing.re.compile(entry["match"])
