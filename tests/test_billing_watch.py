@@ -204,7 +204,7 @@ class Queue(unittest.TestCase):
 
 class PlainCards(unittest.TestCase):
     ANSWER = {"headline": "Same-day visit may be paid less", "plain": "Once this starts, one service pays less.",
-              "example": "A patient has a checkup and a small procedure.", "who": "Office clinicians",
+              "example": "Say a patient has two services. One could be paid less.", "who": "Office clinicians",
               "say": "Your modifier visits on zero-day global days will be ranked."}
 
     def card(self, **extra):
@@ -309,7 +309,7 @@ class PlainCards(unittest.TestCase):
     def test_penalties_are_never_stated_as_certain(self):
         bad = dict(self.ANSWER, example="A clinic will lose its enrollment.",
                    say="Once this takes effect, you will be subject to retroactive revocations.")
-        good = dict(self.ANSWER, example="Say Medicare revokes a clinic's enrollment.",
+        good = dict(self.ANSWER, example="Say Medicare revokes a clinic. It could owe money back.",
                     say="Once this takes effect, Medicare can revoke enrollment retroactively.")
         out = billing.parse_billing_draft(json.dumps(bad), False)
         self.assertEqual((out["say"], out["example"]), ("", ""))
@@ -337,6 +337,43 @@ class PlainCards(unittest.TestCase):
         self.assertIn(f'CMS says: "{line}"', card["fields"][0]["value"])
         self.assertIn("CR (change request)", card["fields"][1]["value"])
         self.assertEqual(billing.pdf_facts(text.replace(line, "Coverage changes."))["no_policy"], "")
+
+    def test_future_duties_are_not_stated_as_current(self):
+        for bad in ("You must have an IDR Gateway account to take part, because after the cutoff "
+                    "only one form stays available.", "You need an account to take part."):
+            self.assertTrue(billing.too_soon(bad), bad)
+            out = billing.parse_billing_draft(json.dumps(dict(self.ANSWER, say=bad)), False)
+            self.assertEqual(out["say"], "")
+        for good in ("After the cutoff, you must have a Gateway account.",
+                     "You can use the old forms until the cutoff, and after it you will need an account.",
+                     "You must postmark changes by the deadline."):
+            self.assertFalse(billing.too_soon(good), good)
+        plain = dict(self.ANSWER, plain="You must have an account.")
+        self.assertIsNone(billing.parse_billing_draft(json.dumps(plain), False))
+        self.assertTrue(billing.parse_billing_draft(json.dumps(plain), False, audit=True))
+
+    def test_unfinished_example_is_dropped(self):
+        answer = dict(self.ANSWER, example="Say Medicare revokes a clinic and sets it to an earlier day.")
+        self.assertEqual(billing.parse_billing_draft(json.dumps(answer), False)["example"], "")
+
+    def test_step_that_says_this_date_brings_the_date(self):
+        date = "After 9 P.M. ET on February 16, 2027, the process moves."
+        step = "Beginning on this date, parties must have an account."
+        self.assertEqual(billing.actions_from(f"{date} {step}"), [f"{date} {step}"])
+        self.assertEqual(billing.actions_from(step), [])
+        # A dropped sentence in between means the date may belong to something else.
+        self.assertEqual(billing.actions_from(f"{date} Code 99213 starts May 1, 2027. {step}"), [])
+        base = sample(1, effective_on=None, dated=[date], todo=[f"{date} {step}"])
+        names = " ".join(f["name"] for f in billing.format_card(base, TODAY)["fields"])
+        self.assertNotIn("Dates, quoted", names)
+
+    def test_title_date_leads_when_there_is_no_effective_date(self):
+        base = sample(1, effective_on=None)
+        base["title"] = "Extension of Web Form Availability Through 9 P.M. ET on 2/16/2027"
+        self.assertIn("Date in the official title: 9 P.M. ET on 2/16/2027",
+                      billing.format_card(base, TODAY)["description"])
+        base["title"] = "Change from 1/15/2027 to 2/16/2027"
+        self.assertNotIn("official title", billing.format_card(base, TODAY)["description"])
 
     def test_glossary_is_well_formed(self):
         for entry in watch.load(billing.GLOSSARY, []):

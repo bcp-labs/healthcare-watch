@@ -123,14 +123,14 @@ It runs before the CMS watch. If a change is already in the newsletter, this ale
 > **A made-up same-day visit may be paid less**
 > **Takes effect January 1 of a made-up year**
 > **In plain English (AI draft):** Once this starts, one of two same-day services pays less.
-> **Example (made up by AI):** A patient has a checkup and a small procedure in one appointment.
+> **Example (made up by AI):** Say a patient has a checkup and a small procedure in one appointment. The practice could be paid less for one of them.
 > **Say to a clinician (AI draft):** Once this takes effect, you may see a lower payment on one of the two services.
 > **Who it affects (AI draft):** Clinicians billing the made-up services
 > **Words to know:** short definitions from `glossary.json`
 > **Key figures, quoted from the source:** "The lower service is paid at 80 percent."
 > **Source:** Official title and link
 
-A "Do this" line appears only when the source states a step for providers.
+A "Do this" line appears only when the source states a step for providers. The example is left off when the source does not say what the result would be. AI lines that state a future duty as if it applies today are left off too.
 
 When a card cannot say what changed, such as a code-only update, it is a short heads-up with no example and no countdown. If CMS states that policy did not change, the card quotes that line.
 
