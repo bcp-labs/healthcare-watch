@@ -2,6 +2,15 @@
   "last_checked": "2026-12-24",
   "waiting": [
     {
+      "id": "idr:1db550262734cda2",
+      "url": "https://www.cms.gov/nosurprises/notices",
+      "published": "2026-12-15",
+      "number": null,
+      "also": [],
+      "feed": null,
+      "rank": 0
+    },
+    {
       "id": "cr:14710:64400fe2",
       "url": "https://www.cms.gov/files/document/r14088bp.pdf",
       "published": "2026-12-17",
@@ -133,8 +142,7 @@
     "cr:14610:32aebcb6",
     "R14076PI",
     "cr:14487:8a062be3",
-    "R14075CP",
-    "idr:1db550262734cda2"
+    "R14075CP"
   ],
   "sent": [
     {
@@ -167,10 +175,6 @@
     },
     {
       "title": "Update to the Internet Only Manual (IOM) Publication 100-04, Chapters 13, 17 and 32 for Coding Revisions to National Coverage Determination (NCDs) - October 2026 Change Request (CR)",
-      "mm": null
-    },
-    {
-      "title": "Extension of External Federal IDR Web Form Availability Through 9 P.M. ET on 2/16/2027",
       "mm": null
     }
   ]
