@@ -1,48 +1,6 @@
 {
-  "last_checked": "2026-12-24",
+  "last_checked": "2026-12-25",
   "waiting": [
-    {
-      "id": "cr:14716:971b78c0",
-      "url": "https://www.cms.gov/files/document/r14082cp.pdf",
-      "published": "2026-12-10",
-      "number": "R14082CP",
-      "also": [
-        "R14082CP"
-      ],
-      "feed": {
-        "cr": "14716",
-        "mm": null,
-        "implementation": "2027-04-05",
-        "subject": "Claims Adjustment Reason Code (CARC), Remittance Advice Remark Code (RARC), Medicare Remit Easy Print (MREP), and PC Print Update"
-      },
-      "rank": 16
-    },
-    {
-      "id": "cr:14657:c8254199",
-      "url": "https://www.cms.gov/files/document/r14086ncd.pdf",
-      "published": "2026-12-16",
-      "number": "R14086NCD",
-      "also": [
-        "R14086NCD",
-        "R14086CP"
-      ],
-      "feed": {
-        "cr": "14657",
-        "mm": "14657",
-        "implementation": "2027-04-05",
-        "subject": "Transcatheter Aortic Valve Replacement (TAVR)"
-      },
-      "rank": 7
-    },
-    {
-      "id": "https://oig.hhs.gov/reports/all/2026/medicare-improperly-paid-96-million-and-could-have-saved-27-million-for-hyaluronic-acid-knee-injections/",
-      "url": "https://oig.hhs.gov/reports/all/2026/medicare-improperly-paid-96-million-and-could-have-saved-27-million-for-hyaluronic-acid-knee-injections/",
-      "published": "2026-12-21",
-      "number": null,
-      "also": [],
-      "feed": null,
-      "rank": 2
-    },
     {
       "id": "cr:14701:c6c026a2",
       "url": "https://www.cms.gov/files/document/r14092ncd.pdf",
@@ -106,7 +64,13 @@
     "R14088BP",
     "cr:14695:971b78c0",
     "R14059CP",
-    "idr:1db550262734cda2"
+    "idr:1db550262734cda2",
+    "cr:14716:971b78c0",
+    "R14082CP",
+    "cr:14657:c8254199",
+    "R14086NCD",
+    "R14086CP",
+    "https://oig.hhs.gov/reports/all/2026/medicare-improperly-paid-96-million-and-could-have-saved-27-million-for-hyaluronic-acid-knee-injections/"
   ],
   "sent": [
     {
@@ -151,6 +115,18 @@
     },
     {
       "title": "Extension of External Federal IDR Web Form Availability Through 9 P.M. ET on 2/16/2027",
+      "mm": null
+    },
+    {
+      "title": "Claims Adjustment Reason Code (CARC), Remittance Advice Remark Code (RARC), Medicare Remit Easy Print (MREP), and PC Print Update",
+      "mm": null
+    },
+    {
+      "title": "Transcatheter Aortic Valve Replacement (TAVR)",
+      "mm": "14657"
+    },
+    {
+      "title": "Medicare Improperly Paid $9.6 Million and Could Have Saved $27 Million for Hyaluronic Acid Knee Injections",
       "mm": null
     }
   ]
