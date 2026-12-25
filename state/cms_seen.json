@@ -1,5 +1,5 @@
 {
-  "last_checked": "2026-12-24",
+  "last_checked": "2026-12-25",
   "waiting_since": "2026-12-10",
   "seen": [
     "t:7466c9c29831ebb4",
@@ -10,11 +10,20 @@
     "2026-26168",
     "t:61414df414fcedac",
     "t:bb2be9e3cabd5652",
-    "t:e7521d87d4c9fbe6"
+    "t:e7521d87d4c9fbe6",
+    "t:37e5b7dc8edf6a2f",
+    "t:c7f8068e8f323466",
+    "t:8c7fafe16737c7c3",
+    "t:cf08b17be82e850d",
+    "t:2dc5cf6d53bcebc5",
+    "t:c6b85cb45b0de3cd"
   ],
   "titles": [
     "Medicare Deductible, Coinsurance & Premium Rates: CY 2027 Update",
     "Federally Qualified Health Center & Intensive Outpatient Program Payment Rates: CY 2027 Update",
-    "Rural Health Clinic & Intensive Outpatient Program Payment Rates: CY 2027 Update"
+    "Rural Health Clinic & Intensive Outpatient Program Payment Rates: CY 2027 Update",
+    "Therapy Code List: 2027 Annual Update",
+    "ACCESS: Learn How to Bill for Co-Management Payment",
+    "Mechanical Scalp Cooling Services: Learn What\u2019s Covered & How to Bill"
   ]
 }
