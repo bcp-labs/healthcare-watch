@@ -1,23 +1,6 @@
 {
-  "last_checked": "2026-12-25",
-  "waiting": [
-    {
-      "id": "cr:14701:c6c026a2",
-      "url": "https://www.cms.gov/files/document/r14092ncd.pdf",
-      "published": "2026-12-22",
-      "number": "R14092NCD",
-      "also": [
-        "R14092NCD"
-      ],
-      "feed": {
-        "cr": "14701",
-        "mm": null,
-        "implementation": "2027-04-12",
-        "subject": "NCD 110.23 Autologous Stem Cell Transplantation (AuSCT) for Multiple Myeloma (MM)"
-      },
-      "rank": 8
-    }
-  ],
+  "last_checked": "2026-12-26",
+  "waiting": [],
   "seen": [
     "cr:14517:07ce2b8f",
     "R14071OTN",
@@ -70,7 +53,9 @@
     "cr:14657:c8254199",
     "R14086NCD",
     "R14086CP",
-    "https://oig.hhs.gov/reports/all/2026/medicare-improperly-paid-96-million-and-could-have-saved-27-million-for-hyaluronic-acid-knee-injections/"
+    "https://oig.hhs.gov/reports/all/2026/medicare-improperly-paid-96-million-and-could-have-saved-27-million-for-hyaluronic-acid-knee-injections/",
+    "cr:14701:c6c026a2",
+    "R14092NCD"
   ],
   "sent": [
     {
@@ -127,6 +112,10 @@
     },
     {
       "title": "Medicare Improperly Paid $9.6 Million and Could Have Saved $27 Million for Hyaluronic Acid Knee Injections",
+      "mm": null
+    },
+    {
+      "title": "NCD 110.23 Autologous Stem Cell Transplantation (AuSCT) for Multiple Myeloma (MM)",
       "mm": null
     }
   ]
