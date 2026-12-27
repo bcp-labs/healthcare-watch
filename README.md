@@ -170,4 +170,5 @@ AI picks which items matter and writes the headline, plain-English lines and mad
 
 ## What I learned
 
-Testing will report back soon
+- Clinicians love dates and clear hard facts, so the cards needed both.
+- Medical billing can be confusing and overwhelming, especially for solo clinicians. So making it plain was necessary, without dumbing it down so much that experts would find it silly.
