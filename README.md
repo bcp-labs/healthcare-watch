@@ -1,6 +1,6 @@
 # Healthcare watch
 
-Three daily alerts for people who work with clinicians. Each posts to its own private Discord channel and can post the same card to Slack. If nothing is new, nothing posts.
+Three daily alerts for people who work with clinicians. Each posts to its own private Discord channel, and the same card goes to one private [Slack](#slack) channel. If nothing is new, nothing posts.
 
 | Alert | What it watches |
 |---|---|
@@ -23,7 +23,7 @@ If Slack fails, the run shows a warning and Discord still gets the card. That ca
 Federal prescribing rules change quietly, and people who work with doctors want to hear about it early.
 
 ### What it does
-Once a day it asks the Federal Register for new **final** rules and corrections about e-prescribing and telemedicine prescribing. New ones are posted to a private Discord channel. If nothing is new, nothing posts.
+Once a day it asks the Federal Register for new **final** rules and corrections about e-prescribing and telemedicine prescribing. New ones are posted to Discord and Slack. If nothing is new, nothing posts.
 
 ```mermaid
 flowchart LR
@@ -36,15 +36,15 @@ flowchart LR
 ```
 
 ### Example (fake data)
-Each alert is a Discord card. The side bar color shows timing: red is 30 days or less, yellow is 90 days or less, blue is later, green is already in effect and gray means no date is listed.
+Each alert is a card in Discord and Slack. In Discord, the side bar color shows timing: red is 30 days or less, yellow is 90 days or less, blue is later, green is already in effect and gray means no date is listed.
 
-> **Did you know?**
-> **Example electronic prescribing rule**
-> **Final rule**
-> **Effective date not listed in the record. Check the source.**
-> **Say to a doctor (AI draft):** There is a new e-prescribing rule worth a look for your office.
-> **What changed (AI draft):** A made-up rule used to show the format.
-> **Who it affects (AI draft):** Prescribers in the made-up program
+> **Did you know?**\
+> **Example electronic prescribing rule**\
+> **Final rule**\
+> **Effective date not listed in the record. Check the source.**\
+> **Say to a doctor (AI draft):** There is a new e-prescribing rule worth a look for your office.\
+> **What changed (AI draft):** A made-up rule used to show the format.\
+> **Who it affects (AI draft):** Prescribers in the made-up program\
 > **Source:** Read the official rule
 
 ### How to use it
@@ -53,6 +53,8 @@ Each alert is a Discord card. The side bar color shows timing: red is 30 days or
 3. Add the secret `DISCORD_WEBHOOK_URL` to `discord-post`.
 4. AI switch: add a repository variable `AI_DRAFTS` set to `on`. Any other value turns the AI step off, and alerts still post with the official facts.
 5. Run it from the Actions tab, or wait for the daily schedule.
+
+To post to Slack too, follow the [Slack steps](#slack).
 
 Tests: `python3 -m unittest discover tests`
 
@@ -81,16 +83,16 @@ The title, dates and link come from the official record. "What changed", "Who it
 CMS changes that matter to clinicians are spread across newsletters, rules and PDF articles, and the small ones are easy to miss.
 
 ### What it does
-This alert has its own Discord channel. It reads CMS's weekly provider newsletter (MLN Connects) and CMS final rules in the Federal Register, keeps the changes a clinician would care about and posts up to 3 cards a day. It is **off** until you turn it on.
+This alert has its own Discord channel and also posts to Slack. It reads CMS's weekly provider newsletter (MLN Connects) and CMS final rules in the Federal Register, keeps the changes a clinician would care about and posts up to 3 cards a day. It is **off** until you turn it on.
 
 ### Example (fake data)
 
-> **Example coverage reminder**
-> **Takes effect January 1 of a made-up year**
-> **Say to a clinician (AI draft):** You may want to check your chart notes before billing this service.
-> **What changed (AI draft):** A made-up reminder used to show the format.
-> **Who it affects (AI draft):** Clinicians billing the made-up service
-> **Key figures, quoted from the source:** "Made-up payment limit per visit is $1.00"
+> **Example coverage reminder**\
+> **Takes effect January 1 of a made-up year**\
+> **Say to a clinician (AI draft):** You may want to check your chart notes before billing this service.\
+> **What changed (AI draft):** A made-up reminder used to show the format.\
+> **Who it affects (AI draft):** Clinicians billing the made-up service\
+> **Key figures, quoted from the source:** "Made-up payment limit per visit is $1.00"\
 > **Source:** Read the CMS article
 
 When a newsletter item links to a CMS article (MLN Matters PDF), the card also copies its effective date and key figures word for word. The PDF is read in the step that holds no secrets and is never saved. It uses one library, `pypdf`, pinned to an exact version and checked by hash. Lists that contain billing codes are not quoted.
@@ -120,7 +122,7 @@ AI picks which items matter and writes the plain-English lines. Titles, links an
 The rules for how claims get paid, disputed and audited often show up outside the newsletters people read.
 
 ### What it does
-Posts up to 3 cards a day (soonest dates first, with room kept for notices and audits) to its own channel from three public sources:
+Posts up to 3 cards a day (soonest dates first, with room kept for notices and audits) to its own Discord channel and to Slack from three public sources:
 
 - **CMS transmittals**, the written instructions to the contractors who process Medicare claims
 - **CMS No Surprises notices** about billing dispute deadlines and process
@@ -130,14 +132,14 @@ It runs before the CMS watch. If a change is already in the newsletter, this ale
 
 ### Example (fake data)
 
-> **A made-up same-day visit may be paid less**
-> **Takes effect January 1 of a made-up year**
-> **In plain English (AI draft):** Once this starts, one of two same-day services pays less.
-> **Example (made up by AI):** Say a patient has a checkup and a small procedure in one appointment. The practice could be paid less for one of them.
-> **Say to a clinician (AI draft):** Once this takes effect, you may see a lower payment on one of the two services.
-> **Who it affects (AI draft):** Clinicians billing the made-up services
-> **Words to know:** short definitions from `glossary.json`
-> **Key figures, quoted from the source:** "The lower service is paid at 80 percent."
+> **A made-up same-day visit may be paid less**\
+> **Takes effect January 1 of a made-up year**\
+> **In plain English (AI draft):** Once this starts, one of two same-day services pays less.\
+> **Example (made up by AI):** Say a patient has a checkup and a small procedure in one appointment. The practice could be paid less for one of them.\
+> **Say to a clinician (AI draft):** Once this takes effect, you may see a lower payment on one of the two services.\
+> **Who it affects (AI draft):** Clinicians billing the made-up services\
+> **Words to know:** short definitions from `glossary.json`\
+> **Key figures, quoted from the source:** "The lower service is paid at 80 percent."\
 > **Source:** Official title and link
 
 A "Do this" line appears only when the source states a step for providers. The example is left off when the source does not say what the result would be. AI lines that state a future duty as if it applies today are left off too.
