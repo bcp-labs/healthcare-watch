@@ -1,12 +1,21 @@
 # Healthcare watch
 
-Three daily alerts for people who work with clinicians. Each posts to its own private Discord channel, and if nothing is new, nothing posts.
+Three daily alerts for people who work with clinicians. Each posts to its own private Discord channel and can post the same card to Slack. If nothing is new, nothing posts.
 
 | Alert | What it watches |
 |---|---|
 | [E-prescribing watch](#e-prescribing-watch) | Final federal rules on e-prescribing and telemedicine prescribing |
 | [CMS watch](#cms-watch) | CMS payment, billing, coverage and quality program changes |
 | [Billing watch](#billing-watch) | Claim processing instructions, surprise billing disputes and audit findings |
+
+## Slack
+Slack is optional and uses one private channel for all three alerts.
+
+1. In a Slack workspace you own, create a channel and an incoming webhook for it.
+2. Add the webhook as the secret `SLACK_WEBHOOK_URL` in the `discord-post`, `cms-post` and `billing-post` environments.
+3. Run **Slack test** from the Actions tab. You should see three test lines.
+
+If Slack fails, the run shows a warning and Discord still gets the card. That card is not sent to Slack again.
 
 ## E-prescribing watch
 
@@ -23,6 +32,7 @@ flowchart LR
   C --> D[Post<br>webhook only]
   B --> D
   D --> E[Discord]
+  D --> F[Slack]
 ```
 
 ### Example (fake data)
@@ -56,7 +66,7 @@ The title, dates and link come from the official record. "What changed", "Who it
 - Claude runs with no tools, and its answer is rejected if it contains a number, a month (except May, which is also a common word), a link or a mention.
 - Actions are pinned to exact commits, and Claude Code is pinned with a lock file. The e-prescribing code uses the standard library only. The CMS watch adds one pinned PDF reader.
 - It never stores patient data, personal details or anything from an employer. It reads public records only.
-- If the webhook leaks: delete it in Discord and make a new one. If the token leaks: revoke it in Claude's settings and make a new one.
+- If a webhook leaks: delete it in Discord or Slack and make a new one. If the token leaks: revoke it in Claude's settings and make a new one.
 
 ### Limits
 - It only sees the Federal Register. Agency FAQs, guidance and state laws are missed.

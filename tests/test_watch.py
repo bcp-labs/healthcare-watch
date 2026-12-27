@@ -111,6 +111,28 @@ class Tests(unittest.TestCase):
             finally:
                 os.chdir(old)
 
+    def test_slack_text_cannot_mention_or_hide_links(self):
+        out = watch.slack_text("<!channel> <https://evil.example|click> **bold**")
+        self.assertNotIn("<", out)
+        self.assertIn("*bold*", out)
+        self.assertEqual(watch.slack_text("[Read the official rule](https://x.gov/a)"),
+                         "<https://x.gov/a|Read the official rule>")
+
+    def test_slack_message_holds_the_card(self):
+        card = watch.format_message(DEA, None)
+        text = json.dumps(watch.slack_message(card))
+        self.assertIn(DEA["html_url"], text)
+        self.assertNotIn("**", text)
+
+    def test_slack_is_optional_and_never_stops_the_run(self):
+        card = watch.format_message(DEA, None)
+        with mock.patch.dict(os.environ, {"SLACK_WEBHOOK_URL": ""}):
+            self.assertTrue(watch.send_slack(card))
+        bad = {"SLACK_WEBHOOK_URL": "https://evil.example/SECRET"}
+        with mock.patch.dict(os.environ, bad), mock.patch("builtins.print") as out:
+            self.assertFalse(watch.send_slack(card))
+        self.assertNotIn("SECRET", str(out.call_args_list))
+
 
 if __name__ == "__main__":
     unittest.main()

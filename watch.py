@@ -20,6 +20,7 @@ import urllib.request
 API = "https://www.federalregister.gov/api/v1/documents.json"
 SOURCE_PREFIX = "https://www.federalregister.gov/"
 WEBHOOK_PREFIX = "https://discord.com/api/webhooks/"
+SLACK_PREFIX = "https://hooks.slack.com/services/"
 USER_AGENT = "bcp-labs-healthcare-watch/1.0"
 SEARCH_TERMS = ["electronic prescribing", "electronic prescription", "telemedicine",
                 "NCPDP", "real-time prescription benefit"]
@@ -252,6 +253,60 @@ class NoRedirect(urllib.request.HTTPRedirectHandler):
         return None
 
 
+def slack_text(text):
+    """Turn card text into Slack's format. Escaping first means source text cannot
+    create a mention such as <!channel> or hide a link behind other words."""
+    text = str(text).replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+    text = re.sub(r"(?m)^&gt; ", "> ", text)  # our own quote marks
+    text = re.sub(r"\[(Read the official (?:rule|page))\]\((https://[^\s|]+)\)", r"<\2|\1>", text)
+    return re.sub(r"\*\*(.+?)\*\*", r"*\1*", text)
+
+
+def slack_message(embed):
+    """The same card as the Discord one, laid out for Slack."""
+    parts = [f"*{slack_text(embed['title'])}*\n{slack_text(embed['description'])}"]
+    parts += [f"*{slack_text(f['name'])}*\n{slack_text(f['value'])}" for f in embed["fields"]]
+    blocks = [{"type": "section", "text": {"type": "mrkdwn", "text": p[:3000]}} for p in parts]
+    footer = embed.get("footer", {}).get("text")
+    if footer:
+        blocks.append({"type": "context",
+                       "elements": [{"type": "mrkdwn", "text": slack_text(footer)}]})
+    return {"text": slack_text(embed["title"]), "blocks": blocks,
+            "unfurl_links": False, "unfurl_media": False}
+
+
+def send_slack(embed):
+    """Also post to Slack if a Slack webhook is set. Returns False if it failed.
+    A failure only warns, so a card already on Discord is not posted twice."""
+    webhook = os.environ.get("SLACK_WEBHOOK_URL", "").strip()
+    if not webhook:
+        return True
+    reason = "SLACK_WEBHOOK_URL is not a Slack webhook."
+    if webhook.startswith(SLACK_PREFIX):
+        try:
+            req = urllib.request.Request(
+                webhook, data=json.dumps(slack_message(embed)).encode(),
+                headers={"Content-Type": "application/json", "User-Agent": USER_AGENT})
+            with urllib.request.build_opener(NoRedirect).open(req, timeout=30):
+                return True
+        except urllib.error.HTTPError as e:
+            reason = f"Slack refused the message (HTTP {e.code})."
+        except Exception:
+            reason = "Could not reach Slack."
+    print(f"::warning::{reason}")
+    return False
+
+
+def slack_test():
+    if not os.environ.get("SLACK_WEBHOOK_URL", "").strip():
+        raise SystemExit("SLACK_WEBHOOK_URL is not set in this environment.")
+    if not send_slack({"title": "Slack test from Healthcare watch",
+                       "description": "If you can read this, the connection works.",
+                       "fields": []}):
+        raise SystemExit("The Slack test failed.")
+    print("Slack test sent.")
+
+
 def send(webhook, embed, greeting="Did you know?"):
     """Never print the webhook or an exception that could contain it."""
     message = {"embeds": [embed], "allowed_mentions": {"parse": []}}
@@ -263,11 +318,12 @@ def send(webhook, embed, greeting="Did you know?"):
         req = urllib.request.Request(webhook, data=body, headers={
             "Content-Type": "application/json", "User-Agent": USER_AGENT})
         with opener.open(req, timeout=30):
-            return
+            pass
     except urllib.error.HTTPError as e:
         raise SystemExit(f"Discord refused the message (HTTP {e.code}).") from None
     except Exception:
         raise SystemExit("Could not reach Discord.") from None
+    send_slack(embed)
 
 
 def post():
@@ -293,7 +349,8 @@ def save():
 
 
 if __name__ == "__main__":
-    steps = {"fetch": fetch, "draft": draft, "post": post, "save": save}
+    steps = {"fetch": fetch, "draft": draft, "post": post, "save": save,
+             "slack-test": slack_test}
     if len(sys.argv) != 2 or sys.argv[1] not in steps:
-        raise SystemExit("Usage: python watch.py fetch|draft|post|save")
+        raise SystemExit("Usage: python watch.py fetch|draft|post|save|slack-test")
     steps[sys.argv[1]]()
