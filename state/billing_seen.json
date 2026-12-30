@@ -1,6 +1,23 @@
 {
-  "last_checked": "2026-12-29",
-  "waiting": [],
+  "last_checked": "2026-12-30",
+  "waiting": [
+    {
+      "id": "cr:14722:971b78c0",
+      "url": "https://www.cms.gov/files/document/r14098cp.pdf",
+      "published": "2026-12-29",
+      "number": "R14098CP",
+      "also": [
+        "R14098CP"
+      ],
+      "feed": {
+        "cr": "14722",
+        "mm": null,
+        "implementation": "2027-04-05",
+        "subject": "Quarterly Update to the National Correct Coding Initiative (NCCI) Add-on Code (AOC) Edits, Version Q22027, Effective April 1, 2027"
+      },
+      "rank": 3
+    }
+  ],
   "seen": [
     "cr:14517:07ce2b8f",
     "R14071OTN",
@@ -57,7 +74,15 @@
     "cr:14701:c6c026a2",
     "R14092NCD",
     "cr:14671:07ce2b8f",
-    "R14096CP"
+    "R14096CP",
+    "cr:14700:07ce2b8f",
+    "R14050CP",
+    "cr:14720:971b78c0",
+    "R14097CP",
+    "cr:14713:971b78c0",
+    "R14081CP",
+    "cr:14718:971b78c0",
+    "R14084CP"
   ],
   "sent": [
     {
@@ -118,6 +143,18 @@
     },
     {
       "title": "NCD 110.23 Autologous Stem Cell Transplantation (AuSCT) for Multiple Myeloma (MM)",
+      "mm": null
+    },
+    {
+      "title": "Summary of Policies in the Calendar Year (CY) 2027 Medicare Physician Fee Schedule (MPFS) Final Rule, Telehealth Originating Site Facility Fee Payment Amount and Telehealth Services List, Computed Tomograph (CT) Modifier Reduction List, and Preventive Services List",
+      "mm": null
+    },
+    {
+      "title": "Quarterly Update to the National Correct Coding Initiative (NCCI) Procedure-to- Procedure (PTP) Edits, Version 33.1, Effective April 1, 2027",
+      "mm": null
+    },
+    {
+      "title": "April 2027 Medicare Part B Drug Payment Limit Files and Revisions to Prior Quarterly Pricing Files",
       "mm": null
     }
   ]
