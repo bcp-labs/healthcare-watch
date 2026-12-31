@@ -1,23 +1,6 @@
 {
-  "last_checked": "2026-12-30",
-  "waiting": [
-    {
-      "id": "cr:14722:971b78c0",
-      "url": "https://www.cms.gov/files/document/r14098cp.pdf",
-      "published": "2026-12-29",
-      "number": "R14098CP",
-      "also": [
-        "R14098CP"
-      ],
-      "feed": {
-        "cr": "14722",
-        "mm": null,
-        "implementation": "2027-04-05",
-        "subject": "Quarterly Update to the National Correct Coding Initiative (NCCI) Add-on Code (AOC) Edits, Version Q22027, Effective April 1, 2027"
-      },
-      "rank": 3
-    }
-  ],
+  "last_checked": "2026-12-31",
+  "waiting": [],
   "seen": [
     "cr:14517:07ce2b8f",
     "R14071OTN",
@@ -82,7 +65,9 @@
     "cr:14713:971b78c0",
     "R14081CP",
     "cr:14718:971b78c0",
-    "R14084CP"
+    "R14084CP",
+    "cr:14722:971b78c0",
+    "R14098CP"
   ],
   "sent": [
     {
@@ -155,6 +140,10 @@
     },
     {
       "title": "April 2027 Medicare Part B Drug Payment Limit Files and Revisions to Prior Quarterly Pricing Files",
+      "mm": null
+    },
+    {
+      "title": "Quarterly Update to the National Correct Coding Initiative (NCCI) Add-on Code (AOC) Edits, Version Q22027, Effective April 1, 2027",
       "mm": null
     }
   ]
